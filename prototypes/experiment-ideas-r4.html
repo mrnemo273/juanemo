@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juanemo — Experiment Ideas R4: URL Pop Art</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gunmetal: #1F2627;
+    --bone: #EBE2D6;
+    --bittersweet: #F25C54;
+    --dun: #D6C5AB;
+    --outer-space: #364245;
+    --keyline: rgba(214, 197, 171, 0.08);
+    --keyline-light: rgba(214, 197, 171, 0.12);
+    /* Pop art accent palette */
+    --pop-magenta: #E91E90;
+    --pop-cyan: #00D4FF;
+    --pop-yellow: #FFE135;
+    --pop-green: #39FF14;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html {
+    background: var(--gunmetal);
+    color: var(--dun);
+    font-family: 'DM Sans', sans-serif;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(214,197,171,0.15) transparent;
+  }
+
+  body { min-height: 100vh; -webkit-font-smoothing: antialiased; }
+
+  .header {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--gunmetal);
+    border-bottom: 1px solid var(--keyline);
+    padding: 20px clamp(24px, 5vw, 80px);
+    display: flex; align-items: center; justify-content: space-between;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  .header-left { display: flex; align-items: baseline; gap: 14px; }
+  .header-logo {
+    font-family: 'Roboto Flex', sans-serif;
+    font-variation-settings: 'wdth' 85, 'wght' 600, 'opsz' 24;
+    font-size: 18px; color: var(--dun); letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .header-phase {
+    font-size: 9px; font-weight: 500; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--pop-magenta); opacity: 0.7;
+  }
+  .header-right { display: flex; align-items: center; gap: 16px; }
+  .approved-count {
+    font-size: 10px; font-weight: 500; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--dun); opacity: 0.3; transition: opacity 0.3s ease;
+  }
+  .approved-count.has-items { opacity: 0.7; }
+  .approved-count .num { color: var(--bittersweet); font-weight: 600; }
+  .copy-all-btn {
+    display: none; align-items: center; gap: 7px;
+    padding: 8px 18px; background: transparent;
+    border: 1px solid var(--bittersweet); border-radius: 3px;
+    color: var(--bittersweet); font-family: 'DM Sans', sans-serif;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; cursor: pointer; transition: all 0.25s ease;
+  }
+  .copy-all-btn.visible { display: flex; }
+  .copy-all-btn:hover { background: var(--bittersweet); color: var(--gunmetal); }
+  .copy-all-btn svg { width: 13px; height: 13px; }
+  .copy-all-btn.copied { border-color: rgba(214,197,171,0.3); color: var(--dun); background: transparent; }
+
+  .intro { padding: 80px clamp(24px, 5vw, 80px) 60px; max-width: 760px; }
+  .intro-number {
+    font-size: 9px; font-weight: 500; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--pop-magenta); opacity: 0.6; margin-bottom: 20px;
+  }
+  .intro h1 {
+    font-family: 'Roboto Flex', sans-serif;
+    font-variation-settings: 'wdth' 120, 'wght' 300, 'opsz' 72;
+    font-size: clamp(36px, 5vw, 56px); color: var(--dun); line-height: 1.1; margin-bottom: 24px;
+  }
+  .intro p {
+    font-size: 14px; line-height: 1.8; color: var(--dun); opacity: 0.4; max-width: 560px;
+  }
+  .intro p em { color: var(--pop-magenta); font-style: normal; opacity: 0.7; }
+
+  .ideas-grid {
+    padding: 0 0 120px;
+    display: flex; flex-direction: column; gap: 1px; background: var(--keyline);
+  }
+
+  .idea-card {
+    background: var(--gunmetal);
+    display: grid; grid-template-columns: 1fr 380px;
+    gap: 0; min-height: 480px; position: relative; transition: background 0.4s ease;
+  }
+  .idea-card:nth-child(even) { grid-template-columns: 380px 1fr; }
+  .idea-card:nth-child(even) .idea-sketch { order: -1; }
+  .idea-card.approved { background: rgba(31, 38, 39, 0.6); }
+  .idea-card.passed { opacity: 0.25; pointer-events: none; }
+
+  .idea-content {
+    padding: 48px 56px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+
+  .idea-meta { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+  .idea-number {
+    font-size: 9px; font-weight: 500; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--bittersweet); opacity: 0.7;
+  }
+  .idea-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .idea-tag {
+    font-size: 8px; font-weight: 500; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--dun); opacity: 0.25;
+    padding: 3px 8px; border: 1px solid var(--keyline-light); border-radius: 2px;
+  }
+  .idea-tag.pop { color: var(--pop-magenta); border-color: rgba(233,30,144,0.2); opacity: 0.5; }
+
+  .idea-title {
+    font-family: 'Roboto Flex', sans-serif;
+    font-variation-settings: 'wdth' 110, 'wght' 400, 'opsz' 48;
+    font-size: clamp(24px, 2.5vw, 32px); color: var(--dun); line-height: 1.2; margin-bottom: 16px;
+  }
+  .idea-subtitle {
+    font-size: 11px; font-weight: 500; letter-spacing: 0.06em;
+    color: var(--dun); opacity: 0.35; text-transform: uppercase; margin-bottom: 20px;
+  }
+  .idea-description {
+    font-size: 13px; line-height: 1.75; color: var(--dun); opacity: 0.4;
+    max-width: 480px; margin-bottom: 20px;
+  }
+
+  .idea-technique {
+    margin-top: 8px; padding: 12px 16px;
+    background: rgba(233,30,144,0.04);
+    border-left: 2px solid rgba(233,30,144,0.2);
+    border-radius: 0 3px 3px 0;
+  }
+  .idea-technique-label {
+    font-size: 8px; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--pop-magenta); opacity: 0.6; margin-bottom: 4px;
+  }
+  .idea-technique p { font-size: 11px; line-height: 1.6; color: var(--dun); opacity: 0.35; }
+
+  .idea-ai-note {
+    margin-top: 12px; padding: 12px 16px;
+    background: rgba(242, 92, 84, 0.04);
+    border-left: 2px solid rgba(242, 92, 84, 0.2);
+    border-radius: 0 3px 3px 0;
+  }
+  .idea-ai-note-label {
+    font-size: 8px; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--bittersweet); opacity: 0.5; margin-bottom: 4px;
+  }
+  .idea-ai-note p { font-size: 11px; line-height: 1.6; color: var(--dun); opacity: 0.35; }
+
+  .idea-interactions { margin-top: 12px; }
+  .idea-interactions-label {
+    font-size: 8px; font-weight: 600; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--dun); opacity: 0.2; margin-bottom: 8px;
+  }
+  .idea-interaction-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .interaction-chip {
+    font-size: 10px; font-weight: 400; color: var(--dun); opacity: 0.3;
+    padding: 4px 10px; border: 1px solid var(--keyline-light); border-radius: 2px;
+  }
+
+  .idea-actions { display: flex; gap: 8px; margin-top: 32px; }
+  .btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 10px 22px; border: 1px solid var(--keyline-light); border-radius: 3px;
+    background: transparent; font-family: 'DM Sans', sans-serif;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; cursor: pointer; transition: all 0.25s ease;
+  }
+  .btn svg { width: 12px; height: 12px; }
+  .btn-approve { color: var(--bittersweet); border-color: rgba(242,92,84,0.25); }
+  .btn-approve:hover { background: var(--bittersweet); color: var(--gunmetal); border-color: var(--bittersweet); }
+  .btn-pass { color: var(--dun); opacity: 0.3; }
+  .btn-pass:hover { opacity: 0.6; border-color: rgba(214,197,171,0.25); }
+  .btn-undo { color: var(--dun); opacity: 0.4; border-color: rgba(214,197,171,0.15); }
+  .btn-undo:hover { opacity: 0.7; }
+  .idea-card.approved .idea-actions .btn-approve,
+  .idea-card.approved .idea-actions .btn-pass { display: none; }
+  .idea-card:not(.approved) .idea-actions .btn-undo { display: none; }
+  .approved-badge {
+    display: none; align-items: center; gap: 6px;
+    font-size: 9px; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--bittersweet); opacity: 0.7;
+  }
+  .approved-badge svg { width: 14px; height: 14px; }
+  .idea-card.approved .approved-badge { display: flex; }
+
+  .idea-sketch {
+    position: relative; background: rgba(214,197,171,0.015);
+    border-left: 1px solid var(--keyline);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; min-height: 480px;
+  }
+  .idea-card:nth-child(even) .idea-sketch { border-left: none; border-right: 1px solid var(--keyline); }
+  .sketch-canvas { width: 100%; height: 100%; position: absolute; inset: 0; }
+
+  @media (max-width: 900px) {
+    .idea-card, .idea-card:nth-child(even) { grid-template-columns: 1fr; }
+    .idea-card:nth-child(even) .idea-sketch { order: 0; }
+    .idea-sketch { min-height: 300px; border-left: none !important; border-right: none !important; border-top: 1px solid var(--keyline); }
+    .idea-content { padding: 32px 28px; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .idea-card { animation: fadeUp 0.5s ease both; }
+  .idea-card:nth-child(1) { animation-delay: 0.05s; }
+  .idea-card:nth-child(2) { animation-delay: 0.1s; }
+  .idea-card:nth-child(3) { animation-delay: 0.15s; }
+  .idea-card:nth-child(4) { animation-delay: 0.2s; }
+  .idea-card:nth-child(5) { animation-delay: 0.25s; }
+  .idea-card:nth-child(6) { animation-delay: 0.3s; }
+  .idea-card:nth-child(7) { animation-delay: 0.35s; }
+  .idea-card:nth-child(8) { animation-delay: 0.4s; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <span class="header-logo">Juanemo</span>
+    <span class="header-phase">Ideas — Round 4: URL Pop Art</span>
+  </div>
+  <div class="header-right">
+    <span class="approved-count" id="approvedCount"><span class="num" id="approvedNum">0</span> Approved</span>
+    <button class="copy-all-btn" id="copyAllBtn" onclick="copyApproved()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+      Copy All to Clipboard
+    </button>
+  </div>
+</header>
+
+<section class="intro">
+  <div class="intro-number">Round 4 — URL Pop Art</div>
+  <h1>The web is a canvas</h1>
+  <p>Paste a URL. We screenshot it live. Then we <em>destroy it beautifully</em> — slice it, recolor it, repeat it, screen-print it, turn it into a Warhol. Every website becomes raw material for pop art collage. Bold colors, hard repetition, the web as cultural artifact. Andy would approve.</p>
+</section>
+
+<div class="ideas-grid" id="ideasGrid"></div>
+
+<script>
+const BITTER = '#F25C54';
+const DUN = '#D6C5AB';
+const MAGENTA = '#E91E90';
+const CYAN = '#00D4FF';
+const YELLOW = '#FFE135';
+const GREEN = '#39FF14';
+
+const IDEAS = [
+  {
+    id: 'screen-print',
+    number: '25',
+    title: 'Screen Print',
+    subtitle: 'Warhol-style multi-color prints from any URL',
+    description: 'Paste a URL. We capture the page and instantly convert it into a Warhol screen print — a bold, flat, high-contrast image repeated in a grid. Each cell uses a different pop color palette: hot pink on black, cyan on yellow, green on magenta. You drag to reposition which part of the site fills each cell. Click a cell to cycle its palette. The result is a 2×2, 3×3, or 4×4 grid of the same website rendered in wildly different color treatments — just like Warhol\'s Marilyn series, but your source material is the internet. Save the final grid as a high-res PNG or poster-quality PDF.',
+    tags: ['Screenshot API', 'Canvas', 'Color Remap'],
+    popTags: ['Warhol Grid', 'Screen Print', 'CMYK Separation'],
+    technique: 'The screenshot is converted to grayscale, then thresholded into 3–4 tonal bands. Each band is mapped to a flat pop color — shadows become hot pink, midtones become electric blue, highlights become acid yellow. This mimics the screen printing process where each color is a separate pass. The threshold levels determine how much detail survives: aggressive thresholding gives bold, graphic shapes; gentle thresholding preserves more photographic detail. A halftone dot overlay (Ben-Day dots) completes the effect.',
+    aiNote: 'Claude analyzes the page screenshot to identify the "hero zone" — the most visually interesting region (large images, bold text, key UI elements) — and auto-crops each grid cell to that area. It also generates complementary color palettes: if one cell uses warm tones, the adjacent cell gets cool tones. Claude can suggest which websites would make the most striking prints based on their visual density and contrast ratios.',
+    interactions: ['Paste URL to capture', 'Drag to reposition crop', 'Click cells to cycle palettes', 'Resize grid (2×2 to 4×4)', 'Export as PNG/PDF'],
+    sketch: drawScreenPrintSketch,
+  },
+  {
+    id: 'strip-mine',
+    number: '26',
+    title: 'Strip Mine',
+    subtitle: 'Peel websites into horizontal ribbons and weave them',
+    description: 'Feed in 2–4 URLs. Each site gets sliced into thin horizontal strips — 10px, 20px, 50px, you choose the width. Then the strips interleave: Row 1 from site A, Row 2 from site B, Row 3 from site C, repeat. The result is a woven fabric of websites, a textile where the warp and weft are different corners of the internet. Drag vertically to shift which strips from each site are visible — a parallax-like scroll where sites slide past each other. Pinch to change strip thickness. The narrower the strips, the more the sites blur into each other. The wider, the more distinct each site remains. Find the sweet spot where two completely different websites merge into something neither of them is.',
+    tags: ['Screenshot API', 'Canvas Slicing', 'Multi-URL'],
+    popTags: ['Collage', 'Weaving', 'Juxtaposition'],
+    technique: 'Each URL screenshot is sliced into horizontal pixel rows and recomposed into a single canvas using alternating source indices. At narrow strip widths (< 15px), the human eye blends adjacent strips into a new composite image — similar to how lenticular prints create illusion from interleaving. At wider strips, the juxtaposition is stark and intentional, more like a photomontage. An optional "twist" mode rotates the strip angle from horizontal to diagonal to vertical, creating a barbershop-pole winding effect.',
+    aiNote: 'Claude aligns the sites semantically before slicing — it identifies nav bars, hero images, text blocks, and footers across all URLs, then aligns the strips so structural elements from different sites land at the same vertical position. Navigation weaves with navigation, hero with hero. This creates an uncanny structural resonance between totally different websites.',
+    interactions: ['Paste 2–4 URLs', 'Drag to shift strip alignment', 'Pinch to change strip width', 'Rotate strip angle', 'Export woven collage'],
+    sketch: drawStripMineSketch,
+  },
+  {
+    id: 'color-thief',
+    number: '27',
+    title: 'Color Thief',
+    subtitle: 'Steal a website\'s palette and paint with it',
+    description: 'Paste a URL and we extract its entire color DNA — dominant colors, accent colors, background, text, even hover states. These become paint blobs on a canvas. Drag a color to smear it. Flick to splatter. The twist: as you paint, the original website ghostly fades in behind your strokes as a watermark — your abstract expressionist gestures overlaid on the cold digital grid it came from. The more you paint, the more of the original site bleeds through. It\'s a conversation between human gesture and machine layout. When you\'re done, you can toggle between your painting, the source site, and the composite — three layers of the same palette.',
+    tags: ['Color Extraction', 'Canvas', 'Gesture'],
+    popTags: ['Color Field', 'Appropriation', 'Remix'],
+    technique: 'Color extraction uses k-means clustering on the screenshot\'s pixel data — typically 6–8 dominant clusters. Each cluster becomes a paint "well" with the exact color and a size proportional to its frequency in the source image. The painting engine uses pressure-sensitive (or velocity-sensitive) brush strokes: fast moves create thin splatter lines, slow moves create thick smears. The watermark fade uses a progressive alpha mask that increases opacity where paint strokes overlap, creating a reveal effect.',
+    aiNote: 'Claude names each extracted color with evocative descriptors ("that exact blue from Google\'s header" or "the grey they use for body text") and suggests which colors pair well for contrast. As you paint, Claude watches your composition and offers subtle prompts: "the top-left feels heavy — try pulling some of that warm accent into the lower right." It\'s a passive art director that respects your vision but notices things you might miss.',
+    interactions: ['Paste URL to extract palette', 'Drag colors to smear', 'Flick to splatter', 'Toggle layers (paint / site / composite)', 'Export all three layers'],
+    sketch: drawColorThiefSketch,
+  },
+  {
+    id: 'pixel-quilt',
+    number: '28',
+    title: 'Pixel Quilt',
+    subtitle: 'Mosaic a hundred sites into one massive artwork',
+    description: 'Think photomosaic, but with websites. You have a target image — upload a photo or choose from iconic pop art images. Then paste URLs one by one (or batch a list). Each URL is captured, reduced to a single dominant color, and placed as a tile in the mosaic. As you add more URLs, the mosaic sharpens — 50 sites gives you a blurry impression, 200 gives you clarity. Hover over any tile to see which website it came from. The final piece is a portrait or image made entirely of tiny website screenshots. Zoom in and each tile is a perfectly framed site. Zoom out and it\'s a face, a landscape, a logo — whatever your target image was.',
+    tags: ['Screenshot API', 'Photomosaic', 'Batch URLs'],
+    popTags: ['Mosaic', 'Density', 'Scale Shift'],
+    technique: 'The target image is divided into an N×N grid. Each cell\'s average color is computed. For each URL screenshot, we compute its average color and place it in the grid cell with the closest color match (CIE Lab color distance for perceptual accuracy). Each tile is cropped and scaled to fit the grid cell, with slight color-correction to better match the target. At high tile counts (500+), the mosaic is indistinguishable from the source image at normal viewing distance. An optional "pop" filter posterizes each tile before placement for a bolder, more graphic look.',
+    aiNote: 'Claude suggests URLs to fill gaps in the mosaic — if the target image needs more blue tiles and you\'re running low, Claude recommends sites with blue-heavy designs (Twitter, Facebook, weather sites). It can also batch-suggest 50 URLs from different categories (news, social, commerce, government) to quickly fill the grid with visual diversity. Claude provides a "coverage report" showing which color zones are well-served and which need more sites.',
+    interactions: ['Upload target image', 'Paste URLs individually or batch', 'Hover tiles to see source sites', 'Zoom in to full site / zoom out to mosaic', 'Export high-res mosaic'],
+    sketch: drawPixelQuiltSketch,
+  },
+  {
+    id: 'time-lapse',
+    number: '29',
+    title: 'Time Lapse',
+    subtitle: 'Watch a website evolve through its redesigns',
+    description: 'Paste a URL and we pull its history from the Wayback Machine — screenshots from 2000, 2005, 2010, 2015, 2020, today. These get laid out as a horizontal timeline strip. But here\'s the pop art move: you can grab any era and "smash" it into another. Drag the 2003 version of Apple.com onto the 2024 version and they merge — old layout, new colors. Early-web textures with modern flat design typography. A slider blends between any two eras. The result is a pop art time collage that collapses 20 years of web design history into a single image. The internet\'s past and present fighting over the same pixels.',
+    tags: ['Wayback Machine', 'Canvas Blend', 'Timeline'],
+    popTags: ['Temporal Collage', 'Nostalgia', 'Remix'],
+    technique: 'The Wayback Machine CDX API lets us query all available snapshots for a domain and retrieve screenshots at specific timestamps. Each era is rendered and captured. The blending engine uses multiple composite modes: "overlay" for color mixing, "multiply" for shadow-stacking, and a custom "structure blend" that takes the layout/edges from one era and fills with colors from another (using edge detection + flood fill). The slider controls the blend ratio with an exponential curve so subtle differences are easier to dial in.',
+    aiNote: 'Claude identifies the most "interesting" moments in a site\'s history — major redesigns, logo changes, dramatic shifts in color palette or layout philosophy. It highlights these on the timeline so you don\'t have to scrub through 400 captures of identical pages. Claude also provides design commentary: "2007: they went from table layouts to CSS. 2013: flat design killed their skeuomorphic buttons. 2020: dark mode arrived."',
+    interactions: ['Paste URL to fetch history', 'Scrub timeline to browse eras', 'Drag two eras together to merge', 'Blend slider between any two', 'Export timeline strip or composite'],
+    sketch: drawTimeLapseSketch,
+  },
+  {
+    id: 'headline-ransom',
+    number: '30',
+    title: 'Headline Ransom',
+    subtitle: 'Cut and paste the web\'s words into ransom-note poetry',
+    description: 'Paste a URL and we extract every visible text element — headlines, body copy, button labels, nav items, alt text, meta descriptions. Each piece of text gets rendered in its ORIGINAL font, size, and color, cut out as a floating chip. You now have a pile of typographic fragments from that website. Drag them onto a blank canvas to compose ransom-note poetry. Stack words from CNN with words from a recipe blog. Overlap a banner ad\'s "BUY NOW" with a Wikipedia paragraph. Each chip retains the exact CSS styling of its source — the font weight, the tracking, the color — so the collage is a genuine typographic artifact of the modern web. Add more URLs to grow your word pile.',
+    tags: ['DOM Extraction', 'Typography', 'Drag & Drop'],
+    popTags: ['Ransom Note', 'Cut-Up', 'Found Text'],
+    technique: 'We use a headless browser to extract computed styles for every visible text node: font-family, font-size, font-weight, color, background-color, letter-spacing, text-transform, line-height. Each text node is rendered onto a canvas element with those exact styles, then exported as a trimmed bitmap with transparent background. These become draggable chips on the composition canvas. A subtle drop shadow and slight random rotation (-3° to 3°) gives the cut-out paper feel. Optional: a "magazine texture" overlay adds paper fiber grain to each chip.',
+    aiNote: 'Claude reads all extracted text and suggests poetic combinations — it identifies phrases that rhyme, contrast, or create accidental meaning when juxtaposed. "Your cookie preferences" + "are non-negotiable" from two different sites. Claude can also auto-compose a found poem from the extracted text, arranging the chips in a pre-set layout that you can then disrupt and rearrange. It tags each chip with its source URL so you can trace where every word came from.',
+    interactions: ['Paste URLs to extract text', 'Drag word chips onto canvas', 'Rotate, scale, overlap chips', 'Claude suggests poetic combos', 'Export ransom-note collage'],
+    sketch: drawRansomSketch,
+  },
+  {
+    id: 'dot-matrix',
+    number: '31',
+    title: 'Dot Matrix',
+    subtitle: 'Blow up any website into giant Ben-Day pop dots',
+    description: 'Paste a URL and we capture it, then re-render the entire page as a massive Ben-Day dot pattern — the halftone technique Lichtenstein used to blow up comic panels into gallery-sized paintings. Each "dot" is actually a tiny circle whose size encodes brightness (big dots = dark areas, small dots = light). But instead of standard CMYK separation, we let you pick the color channels: you might split the site into Magenta/Cyan/Yellow, or Bittersweet/Dun/Gunmetal (the Juanemo palette). Pan and zoom across the dot field — at 10x zoom each dot is visible, at 1x it resolves back into the original page. Click any dot to "pop" it — it explodes into a ripple that displaces neighboring dots, creating a localized distortion in the image.',
+    tags: ['Screenshot API', 'Canvas', 'Halftone'],
+    popTags: ['Ben-Day Dots', 'Lichtenstein', 'CMYK'],
+    technique: 'The screenshot is decomposed into color channels. For each channel, pixel brightness is sampled at a grid interval (e.g., every 8px) and converted to a circle radius. Channels are overlaid at different angles (C at 15°, M at 75°, Y at 0°, K at 45°) to create the classic halftone moiré pattern. The dot grid is rendered as SVG circles for infinite resolution — you can export at any size without pixelation. The "pop" interaction uses a radial force field that pushes dot positions outward from the click point with spring physics, creating organic distortion that slowly settles back.',
+    aiNote: 'Claude identifies the most "Lichtenstein-worthy" regions of the page — areas with strong shapes, faces, bold text, or dramatic contrast. It crops and suggests these as the hero zone. Claude also generates caption text in the Lichtenstein speech-bubble style: extracting a pithy quote from the page content and rendering it in a yellow thought bubble with bold outline, placed in the corner of the composition. "I CAN\'T BELIEVE THIS IS JUST A WEBSITE..."',
+    interactions: ['Paste URL to capture', 'Choose color channels', 'Pan & zoom the dot field', 'Click dots to pop/ripple them', 'Export SVG at any resolution'],
+    sketch: drawDotMatrixSketch,
+  },
+  {
+    id: 'billboard',
+    number: '32',
+    title: 'Billboard',
+    subtitle: 'Wheat-paste websites onto a virtual city wall',
+    description: 'A massive textured wall fills the screen — cracked concrete, peeling paint, rusty metal. Paste URLs and they appear as wheat-pasted posters on the wall: slightly torn edges, wrinkled surface, water stains bleeding through. Each new URL layers on top of the previous one, partially covering it — just like a real street wall accumulates layer after layer of posters over time. Drag to position each new poster. Tear at the edges to reveal layers underneath. The older the poster, the more degraded it gets: color fades, edges curl, other posters encroach. The final composition is a living palimpsest of the web — a street wall where every layer is a different website, all fighting for attention.',
+    tags: ['Screenshot API', 'WebGL', 'Texture'],
+    popTags: ['Wheat Paste', 'Street Art', 'Palimpsest'],
+    technique: 'The wall texture is a high-res tileable normal map that receives real-time lighting. Each pasted website screenshot gets a paper-texture overlay (fiber grain, slight wrinkles), edge distortion (irregular torn-paper mask via Perlin noise), and a weathering shader that increases over time (UV fade, water-stain bleed from a noise-driven drip pattern). Posters use WebGL for parallax: tilting the phone or moving the mouse shifts the lighting angle, making the layered paper edges cast tiny shadows. The tear mechanic uses a cloth-sim on the poster edge — pull and it rips along the paper grain.',
+    aiNote: 'Claude ages the posters contextually — a news site\'s poster weathers faster (yesterday\'s news), while a classic brand\'s poster stays cleaner longer. Claude generates "graffiti responses" to the pasted content: if you paste a corporate site, it might add a small hand-drawn doodle or tag nearby. It curates the wall\'s composition, suggesting where to place the next poster for maximum visual impact and ensuring the most interesting underlayers remain partially visible.',
+    interactions: ['Paste URLs as posters', 'Drag to position on wall', 'Tear edges to reveal layers', 'Tilt for parallax lighting', 'Export wall as panoramic image'],
+    sketch: drawBillboardSketch,
+  },
+];
+
+// ─── SKETCH DRAWING FUNCTIONS ───
+
+function drawScreenPrintSketch(ctx, w, h, t) {
+  ctx.clearRect(0, 0, w, h);
+  const colors = [MAGENTA, CYAN, YELLOW, GREEN];
+  const gridSize = 2;
+  const cellW = w / gridSize;
+  const cellH = h / gridSize;
+
+  for (let gx = 0; gx < gridSize; gx++) {
+    for (let gy = 0; gy < gridSize; gy++) {
+      const ci = gx + gy * gridSize;
+      const col = colors[ci % colors.length];
+      const x = gx * cellW;
+      const y = gy * cellH;
+
+      // Background
+      ctx.fillStyle = ci % 2 === 0 ? '#111' : col;
+      ctx.fillRect(x, y, cellW, cellH);
+
+      // Fake "screenshot" rectangles
+      const fg = ci % 2 === 0 ? col : '#111';
+      ctx.globalAlpha = 0.7 + 0.3 * Math.sin(t * 0.5 + ci);
+
+      // Header bar
+      ctx.fillStyle = fg;
+      ctx.fillRect(x + 12, y + 15, cellW - 24, 14);
+
+      // Hero block
+      ctx.fillRect(x + 12, y + 38, cellW - 24, cellH * 0.35);
+
+      // Text lines
+      for (let i = 0; i < 3; i++) {
+        const lineW = (cellW - 24) * (0.6 + 0.3 * Math.sin(i + ci));
+        ctx.fillRect(x + 12, y + 38 + cellH * 0.35 + 16 + i * 12, lineW, 4);
+      }
+
+      // Ben-Day dots overlay
+      ctx.globalAlpha = 0.12 + 0.05 * Math.sin(t * 0.8 + ci * 2);
+      for (let dx = 0; dx < cellW; dx += 8) {
+        for (let dy = 0; dy < cellH; dy += 8) {
+          ctx.beginPath();
+          ctx.arc(x + dx + 4, y + dy + 4, 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // Cell border
+      ctx.strokeStyle = 'rgba(214,197,171,0.08)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x, y, cellW, cellH);
+    }
+  }
+}
+
+function drawStripMineSketch(ctx, w, h, t) {
+  ctx.clearRect(0, 0, w, h);
+  const colors = [MAGENTA, CYAN, YELLOW];
+  const stripH = 6;
+  const offset = t * 15;
+
+  for (let y = 0; y < h; y += stripH) {
+    const siteIdx = Math.floor(y / stripH) % colors.length;
+    const shift = Math.sin(t * 0.3 + y * 0.01) * 20;
+
+    ctx.fillStyle = colors[siteIdx];
+    ctx.globalAlpha = 0.15 + 0.1 * Math.sin(y * 0.05 + t);
+    ctx.fillRect(0, y, w, stripH);
+
+    // Fake content within strips
+    ctx.globalAlpha = 0.3 + 0.15 * Math.sin(y * 0.03 + t * 0.7);
+    const blockW = 40 + 60 * Math.sin(y * 0.1 + siteIdx);
+    ctx.fillRect(w * 0.1 + shift, y, blockW, stripH);
+    ctx.fillRect(w * 0.55 + shift * 0.5, y, blockW * 0.7, stripH);
+  }
+  ctx.globalAlpha = 1;
+
+  // Overlay: sliding vertical indicator
+  const lineX = w * 0.5 + Math.sin(t * 0.4) * w * 0.3;
+  ctx.strokeStyle = DUN;
+  ctx.globalAlpha = 0.1;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(lineX, 0);
+  ctx.lineTo(lineX, h);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+}
+
+function drawColorThiefSketch(ctx, w, h, t) {
+  ctx.clearRect(0, 0, w, h);
+
+  // Ghost website grid in background
+  ctx.globalAlpha = 0.04 + 0.02 * Math.sin(t * 0.5);
+  ctx.strokeStyle = DUN;
+  ctx.lineWidth = 0.5;
+  for (let x = 40; x < w - 40; x += 30) {
+    ctx.beginPath(); ctx.moveTo(x, 40); ctx.lineTo(x, h - 40); ctx.stroke();
+  }
+  for (let y = 40; y < h - 40; y += 30) {
+    ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(w - 40, y); ctx.stroke();
+  }
+
+  // Paint smears
+  const colors = [MAGENTA, CYAN, YELLOW, BITTER, '#6C4AB5'];
+  for (let i = 0; i < 6; i++) {
+    const cx = w * (0.2 + 0.6 * Math.sin(i * 1.7 + t * 0.2));
+    const cy = h * (0.2 + 0.6 * Math.cos(i * 2.3 + t * 0.15));
+    const r = 30 + 20 * Math.sin(i + t * 0.3);
+
+    ctx.globalAlpha = 0.2 + 0.1 * Math.sin(t * 0.4 + i);
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.beginPath();
+
+    // Organic smear shape
+    ctx.moveTo(cx - r, cy);
+    ctx.bezierCurveTo(
+      cx - r * 0.5, cy - r * 0.8,
+      cx + r * 0.5 + Math.sin(t + i) * 10, cy - r * 0.6,
+      cx + r * 1.2, cy + Math.sin(t * 0.5 + i) * 10
+    );
+    ctx.bezierCurveTo(
+      cx + r * 0.8, cy + r * 0.5,
+      cx - r * 0.3, cy + r * 0.7,
+      cx - r, cy
+    );
+    ctx.fill();
+  }
+
+  // Color well circles at bottom
+  ctx.globalAlpha = 1;
+  const wellY = h - 40;
+  for (let i = 0; i < 5; i++) {
+    const wx = w * 0.2 + i * (w * 0.6 / 4);
+    ctx.fillStyle = colors[i];
+    ctx.globalAlpha = 0.5 + 0.2 * Math.sin(t + i);
+    ctx.beginPath();
+    ctx.arc(wx, wellY, 8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawPixelQuiltSketch(ctx, w, h, t) {
+  ctx.clearRect(0, 0, w, h);
+  const cols = 12;
+  const rows = Math.ceil(h / (w / cols));
+  const cellW = w / cols;
+  const cellH = h / rows;
+  const colors = [MAGENTA, CYAN, YELLOW, GREEN, BITTER, '#6C4AB5', '#FF8C00', DUN];
+
+  for (let gx = 0; gx < cols; gx++) {
+    for (let gy = 0; gy < rows; gy++) {
+      const idx = (gx * 7 + gy * 13) % colors.length;
+      const pulse = Math.sin(t * 0.5 + gx * 0.3 + gy * 0.5);
+
+      ctx.fillStyle = colors[idx];
+      ctx.globalAlpha = 0.15 + 0.1 * pulse;
+      ctx.fillRect(gx * cellW + 0.5, gy * cellH + 0.5, cellW - 1, cellH - 1);
+
+      // Tiny "screenshot" lines inside each tile
+      ctx.globalAlpha = 0.08 + 0.05 * pulse;
+      ctx.fillStyle = DUN;
+      ctx.fillRect(gx * cellW + 3, gy * cellH + 3, cellW * 0.6, 2);
+      ctx.fillRect(gx * cellW + 3, gy * cellH + 8, cellW * 0.4, 1.5);
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  // Silhouette overlay hint (circle = face)
+  ctx.globalAlpha = 0.06;
+  ctx.fillStyle = DUN;
+  ctx.beginPath();
+  ctx.arc(w / 2, h * 0.45, Math.min(w, h) * 0.25, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+}
+
+function drawTimeLapseSketch(ctx, w, h, t) {
+  ctx.clearRect(0, 0, w, h);
+  const eras = 5;
+  const eraW = w / eras;
+  const colors = ['#555', '#777', CYAN, MAGENTA, BITTER];
+
+  for (let i = 0; i < eras; i++) {
+    const x = i * eraW;
+    const age = i / (eras - 1); // 0 = oldest, 1 = newest
+
+    // Era background
+    ctx.fillStyle = colors[i];
+    ctx.globalAlpha = 0.05 + 0.08 * age;
+    ctx.fillRect(x, 0, eraW, h);
+
+    // Fake page layouts that evolve
+    ctx.globalAlpha = 0.15 + 0.1 * age + 0.05 * Math.sin(t * 0.5 + i);
+    ctx.fillStyle = colors[i];
+
+    if (i < 2) {
+      // Old web: table layout, centered, small
+      const bw = eraW * 0.6;
+      const bx = x + (eraW - bw) / 2;
+      ctx.fillRect(bx, 30, bw, 15);
+      for (let r = 0; r < 4; r++) {
+        ctx.fillRect(bx, 60 + r * 22, bw * 0.45, 16);
+        ctx.fillRect(bx + bw * 0.55, 60 + r * 22, bw * 0.45, 16);
+      }
+    } else if (i < 4) {
+      // Modern web: full-width hero
+      ctx.fillRect(x + 8, 20, eraW - 16, 8);
+      ctx.fillRect(x + 8, 40, eraW - 16, h * 0.3);
+      for (let r = 0; r < 3; r++) {
+        ctx.fillRect(x + 8, 40 + h * 0.3 + 20 + r * 16, (eraW - 16) * (0.7 - r * 0.15), 5);
+      }
+    } else {
+      // Newest: dark mode, big type
+      ctx.fillRect(x + 8, 20, eraW * 0.3, 6);
+      ctx.fillRect(x + 8, 50, eraW - 16, h * 0.15);
+      ctx.fillRect(x + 8, 50 + h * 0.15 + 15, eraW - 16, h * 0.35);
+    }
+
+    // Era divider
+    ctx.strokeStyle = DUN;
+    ctx.globalAlpha = 0.06;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x, 0); ctx.lineTo(x, h);
+    ctx.stroke();
+
+    // Year label
+    ctx.globalAlpha = 0.15;
+    ctx.fillStyle = DUN;
+    ctx.font = '9px DM Sans';
+    ctx.fillText(['2002', '2008', '2014', '2020', '2025'][i], x + 6, h - 10);
+  }
+
+  // Blend zone indicator
+  const blendX = w * 0.5 + Math.sin(t * 0.3) * w * 0.25;
+  ctx.globalAlpha = 0.08;
+  ctx.fillStyle = MAGENTA;
+  ctx.fillRect(blendX - 15, 0, 30, h);
+  ctx.globalAlpha = 1;
+}
+
+function drawRansomSketch(ctx, w, h, t) {
+  ctx.clearRect(0, 0, w, h);
+
+  const words = [
+    { text: 'CLICK', x: 0.15, y: 0.2, size: 22, rot: -3, col: MAGENTA },
+    { text: 'here', x: 0.55, y: 0.15, size: 14, rot: 2, col: CYAN },
+    { text: 'SUBSCRIBE', x: 0.3, y: 0.4, size: 18, rot: -1, col: YELLOW },
+    { text: 'privacy', x: 0.7, y: 0.35, size: 11, rot: 4, col: DUN },
+    { text: 'FREE', x: 0.2, y: 0.6, size: 28, rot: -5, col: GREEN },
+    { text: 'cookies', x: 0.6, y: 0.55, size: 13, rot: 1, col: BITTER },
+    { text: 'BUY', x: 0.45, y: 0.75, size: 24, rot: -2, col: MAGENTA },
+    { text: 'now', x: 0.75, y: 0.7, size: 16, rot: 3, col: CYAN },
+    { text: 'ACCEPT', x: 0.15, y: 0.85, size: 15, rot: -4, col: YELLOW },
+    { text: 'ALL', x: 0.5, y: 0.88, size: 20, rot: 1, col: BITTER },
+  ];
+
+  words.forEach((word, i) => {
+    const wx = word.x * w + Math.sin(t * 0.3 + i * 1.5) * 5;
+    const wy = word.y * h + Math.cos(t * 0.25 + i * 1.2) * 3;
+    const rot = (word.rot + Math.sin(t * 0.2 + i) * 1) * Math.PI / 180;
+
+    ctx.save();
+    ctx.translate(wx, wy);
+    ctx.rotate(rot);
+
+    // Paper chip background
+    ctx.fillStyle = 'rgba(30,36,37,0.85)';
+    ctx.globalAlpha = 0.6;
+    const metrics = ctx.measureText(word.text);
+    const pw = word.size * word.text.length * 0.65 + 12;
+    const ph = word.size + 8;
+    ctx.fillRect(-6, -word.size + 2, pw, ph);
+
+    // Text
+    ctx.globalAlpha = 0.6 + 0.2 * Math.sin(t * 0.5 + i);
+    ctx.fillStyle = word.col;
+    ctx.font = `${word.size}px ${i % 2 === 0 ? 'Roboto Flex' : 'DM Sans'}`;
+    ctx.fillText(word.text, 0, 0);
+
+    ctx.restore();
+  });
+}
+
+function drawDotMatrixSketch(ctx, w, h, t) {
+  ctx.clearRect(0, 0, w, h);
+  const dotSpacing = 10;
+  const maxR = dotSpacing * 0.45;
+  const colors = [MAGENTA, CYAN, YELLOW];
+  const angles = [15, 75, 0];
+
+  colors.forEach((col, ci) => {
+    ctx.fillStyle = col;
+    ctx.globalAlpha = 0.18 + 0.05 * Math.sin(t * 0.4 + ci);
+
+    const angle = angles[ci] * Math.PI / 180;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+
+    for (let gx = -5; gx < w / dotSpacing + 5; gx++) {
+      for (let gy = -5; gy < h / dotSpacing + 5; gy++) {
+        // Rotate grid
+        const px = gx * dotSpacing * cos - gy * dotSpacing * sin;
+        const py = gx * dotSpacing * sin + gy * dotSpacing * cos;
+
+        if (px < -10 || px > w + 10 || py < -10 || py > h + 10) continue;
+
+        // Size based on position (fake image brightness)
+        const dist = Math.sqrt(Math.pow(px - w/2, 2) + Math.pow(py - h/2, 2));
+        const brightness = 0.3 + 0.7 * Math.max(0, 1 - dist / (Math.min(w,h) * 0.5));
+        const pulse = Math.sin(t * 0.6 + dist * 0.02 + ci) * 0.15;
+        const r = maxR * (brightness + pulse);
+
+        if (r > 0.5) {
+          ctx.beginPath();
+          ctx.arc(px, py, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+  });
+  ctx.globalAlpha = 1;
+}
+
+function drawBillboardSketch(ctx, w, h, t) {
+  ctx.clearRect(0, 0, w, h);
+
+  // Wall texture: bricks
+  ctx.strokeStyle = DUN;
+  ctx.globalAlpha = 0.04;
+  ctx.lineWidth = 0.5;
+  const brickH = 12;
+  const brickW = 28;
+  for (let y = 0; y < h; y += brickH) {
+    const offset = (Math.floor(y / brickH) % 2) * brickW * 0.5;
+    for (let x = offset - brickW; x < w + brickW; x += brickW) {
+      ctx.strokeRect(x, y, brickW, brickH);
+    }
+  }
+
+  // Layered posters
+  const posters = [
+    { x: 0.05, y: 0.1, w: 0.5, h: 0.4, col: CYAN, age: 0.8 },
+    { x: 0.35, y: 0.05, w: 0.55, h: 0.45, col: MAGENTA, age: 0.5 },
+    { x: 0.1, y: 0.45, w: 0.45, h: 0.5, col: YELLOW, age: 0.3 },
+    { x: 0.4, y: 0.4, w: 0.5, h: 0.5, col: GREEN, age: 0.1 },
+  ];
+
+  posters.forEach((p, i) => {
+    const px = p.x * w;
+    const py = p.y * h;
+    const pw = p.w * w;
+    const ph = p.h * h;
+    const fade = 1 - p.age * 0.6;
+
+    // Poster background (slightly rotated for realism)
+    ctx.save();
+    ctx.translate(px + pw/2, py + ph/2);
+    ctx.rotate((Math.sin(i * 2.5) * 2) * Math.PI / 180);
+    ctx.translate(-pw/2, -ph/2);
+
+    // Paper
+    ctx.fillStyle = p.col;
+    ctx.globalAlpha = (0.08 + 0.06 * fade) * (0.9 + 0.1 * Math.sin(t * 0.3 + i));
+    ctx.fillRect(0, 0, pw, ph);
+
+    // Fake content lines
+    ctx.fillStyle = p.col;
+    ctx.globalAlpha = 0.15 * fade;
+    ctx.fillRect(15, 15, pw * 0.5, 8);
+    ctx.fillRect(15, 30, pw * 0.7, pw * 0.25);
+    for (let l = 0; l < 3; l++) {
+      ctx.fillRect(15, 30 + pw * 0.25 + 15 + l * 10, pw * (0.6 - l * 0.1), 3);
+    }
+
+    // Torn edge (irregular right side)
+    ctx.fillStyle = 'rgba(31,38,39,1)';
+    ctx.globalAlpha = 0.4 * p.age;
+    ctx.beginPath();
+    ctx.moveTo(pw, 0);
+    for (let ty = 0; ty < ph; ty += 8) {
+      const tear = Math.sin(ty * 0.3 + i * 5) * 12 * p.age;
+      ctx.lineTo(pw + tear, ty);
+    }
+    ctx.lineTo(pw + 20, ph);
+    ctx.lineTo(pw + 20, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+  });
+  ctx.globalAlpha = 1;
+}
+
+// ─── CARD RENDERING ───
+
+function renderCard(idea, index) {
+  const card = document.createElement('div');
+  card.className = 'idea-card';
+  card.id = `card-${idea.id}`;
+  card.innerHTML = `
+    <div class="idea-content">
+      <div>
+        <div class="idea-meta">
+          <span class="idea-number">Idea ${idea.number}</span>
+          <div class="idea-tags">
+            ${idea.tags.map(t => `<span class="idea-tag">${t}</span>`).join('')}
+            ${idea.popTags.map(t => `<span class="idea-tag pop">${t}</span>`).join('')}
+          </div>
+        </div>
+        <h2 class="idea-title">${idea.title}</h2>
+        <p class="idea-subtitle">${idea.subtitle}</p>
+        <p class="idea-description">${idea.description}</p>
+        <div class="idea-technique">
+          <div class="idea-technique-label">Pop Art Technique</div>
+          <p>${idea.technique}</p>
+        </div>
+        <div class="idea-ai-note">
+          <div class="idea-ai-note-label">AI Role</div>
+          <p>${idea.aiNote}</p>
+        </div>
+        <div class="idea-interactions">
+          <div class="idea-interactions-label">Interactions</div>
+          <div class="idea-interaction-list">
+            ${idea.interactions.map(i => `<span class="interaction-chip">${i}</span>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="idea-actions">
+        <button class="btn btn-approve" onclick="approveIdea('${idea.id}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          Approve
+        </button>
+        <button class="btn btn-pass" onclick="passIdea('${idea.id}')">Pass</button>
+        <button class="btn btn-undo" onclick="undoIdea('${idea.id}')">Undo</button>
+        <span class="approved-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          Approved
+        </span>
+      </div>
+    </div>
+    <div class="idea-sketch">
+      <canvas class="sketch-canvas" id="sketch-${idea.id}"></canvas>
+    </div>
+  `;
+  return card;
+}
+
+function initSketches() {
+  IDEAS.forEach(idea => {
+    const canvas = document.getElementById(`sketch-${idea.id}`);
+    if (!canvas) return;
+    const parent = canvas.parentElement;
+    const resize = () => {
+      canvas.width = parent.offsetWidth * devicePixelRatio;
+      canvas.height = parent.offsetHeight * devicePixelRatio;
+      canvas.style.width = parent.offsetWidth + 'px';
+      canvas.style.height = parent.offsetHeight + 'px';
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    const ctx = canvas.getContext('2d');
+    let startTime = performance.now();
+
+    function animate() {
+      const elapsed = (performance.now() - startTime) / 1000;
+      ctx.save();
+      ctx.scale(devicePixelRatio, devicePixelRatio);
+      idea.sketch(ctx, parent.offsetWidth, parent.offsetHeight, elapsed);
+      ctx.restore();
+      requestAnimationFrame(animate);
+    }
+    animate();
+  });
+}
+
+// ─── STATE ───
+
+const approvedSet = new Set();
+
+function approveIdea(id) {
+  approvedSet.add(id);
+  document.getElementById(`card-${id}`).classList.add('approved');
+  document.getElementById(`card-${id}`).classList.remove('passed');
+  updateCount();
+}
+
+function passIdea(id) {
+  approvedSet.delete(id);
+  document.getElementById(`card-${id}`).classList.add('passed');
+  document.getElementById(`card-${id}`).classList.remove('approved');
+  updateCount();
+}
+
+function undoIdea(id) {
+  approvedSet.delete(id);
+  const card = document.getElementById(`card-${id}`);
+  card.classList.remove('approved', 'passed');
+  updateCount();
+}
+
+function updateCount() {
+  const n = approvedSet.size;
+  document.getElementById('approvedNum').textContent = n;
+  const countEl = document.getElementById('approvedCount');
+  const copyBtn = document.getElementById('copyAllBtn');
+  countEl.classList.toggle('has-items', n > 0);
+  copyBtn.classList.toggle('visible', n > 0);
+  copyBtn.classList.remove('copied');
+  copyBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copy All to Clipboard`;
+}
+
+function copyApproved() {
+  const lines = [];
+  IDEAS.filter(i => approvedSet.has(i.id)).forEach(idea => {
+    lines.push(`### Idea ${idea.number}: ${idea.title}`);
+    lines.push(`**${idea.subtitle}**\n`);
+    lines.push(idea.description + '\n');
+    lines.push(`**Pop Art Technique:** ${idea.technique}\n`);
+    lines.push(`**AI Role:** ${idea.aiNote}\n`);
+    lines.push(`**Interactions:** ${idea.interactions.join(' · ')}\n`);
+    lines.push(`**Tags:** ${[...idea.tags, ...idea.popTags].join(', ')}\n`);
+    lines.push('---\n');
+  });
+  navigator.clipboard.writeText(lines.join('\n')).then(() => {
+    const btn = document.getElementById('copyAllBtn');
+    btn.classList.add('copied');
+    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
+  });
+}
+
+// ─── INIT ───
+
+const grid = document.getElementById('ideasGrid');
+IDEAS.forEach((idea, i) => grid.appendChild(renderCard(idea, i)));
+initSketches();
+</script>
+</body>
+</html>

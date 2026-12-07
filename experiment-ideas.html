@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juanemo — Experiment Ideas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gunmetal: #1F2627;
+    --bone: #EBE2D6;
+    --bittersweet: #F25C54;
+    --dun: #D6C5AB;
+    --outer-space: #364245;
+    --keyline: rgba(214, 197, 171, 0.08);
+    --keyline-light: rgba(214, 197, 171, 0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html {
+    background: var(--gunmetal);
+    color: var(--dun);
+    font-family: 'DM Sans', sans-serif;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(214,197,171,0.15) transparent;
+  }
+
+  body {
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ─── HEADER ─── */
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--gunmetal);
+    border-bottom: 1px solid var(--keyline);
+    padding: 20px clamp(24px, 5vw, 80px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .header-left {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+
+  .header-logo {
+    font-family: 'Roboto Flex', sans-serif;
+    font-variation-settings: 'wdth' 85, 'wght' 600, 'opsz' 24;
+    font-size: 18px;
+    color: var(--dun);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .header-phase {
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--bittersweet);
+    opacity: 0.7;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .approved-count {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--dun);
+    opacity: 0.3;
+    transition: opacity 0.3s ease;
+  }
+
+  .approved-count.has-items {
+    opacity: 0.7;
+  }
+
+  .approved-count .num {
+    color: var(--bittersweet);
+    font-weight: 600;
+  }
+
+  .copy-all-btn {
+    display: none;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 18px;
+    background: transparent;
+    border: 1px solid var(--bittersweet);
+    border-radius: 3px;
+    color: var(--bittersweet);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+
+  .copy-all-btn.visible { display: flex; }
+
+  .copy-all-btn:hover {
+    background: var(--bittersweet);
+    color: var(--gunmetal);
+  }
+
+  .copy-all-btn svg { width: 13px; height: 13px; }
+
+  .copy-all-btn.copied {
+    border-color: rgba(214, 197, 171, 0.3);
+    color: var(--dun);
+    background: transparent;
+  }
+
+  /* ─── INTRO ─── */
+  .intro {
+    padding: 80px clamp(24px, 5vw, 80px) 60px;
+    max-width: 760px;
+  }
+
+  .intro-number {
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--bittersweet);
+    opacity: 0.6;
+    margin-bottom: 20px;
+  }
+
+  .intro h1 {
+    font-family: 'Roboto Flex', sans-serif;
+    font-variation-settings: 'wdth' 120, 'wght' 300, 'opsz' 72;
+    font-size: clamp(36px, 5vw, 56px);
+    color: var(--dun);
+    line-height: 1.1;
+    margin-bottom: 24px;
+  }
+
+  .intro p {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--dun);
+    opacity: 0.4;
+    max-width: 540px;
+  }
+
+  /* ─── GRID ─── */
+  .ideas-grid {
+    padding: 0 clamp(24px, 5vw, 80px) 120px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--keyline);
+  }
+
+  /* ─── IDEA CARD ─── */
+  .idea-card {
+    background: var(--gunmetal);
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 0;
+    min-height: 420px;
+    position: relative;
+    transition: background 0.4s ease;
+  }
+
+  .idea-card:nth-child(even) {
+    grid-template-columns: 340px 1fr;
+  }
+
+  .idea-card:nth-child(even) .idea-sketch { order: -1; }
+
+  .idea-card.approved { background: rgba(31, 38, 39, 0.6); }
+  .idea-card.passed { opacity: 0.25; pointer-events: none; }
+
+  .idea-content {
+    padding: 48px 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .idea-top { }
+
+  .idea-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .idea-number {
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--bittersweet);
+    opacity: 0.7;
+  }
+
+  .idea-tags {
+    display: flex;
+    gap: 6px;
+  }
+
+  .idea-tag {
+    font-size: 8px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--dun);
+    opacity: 0.25;
+    padding: 3px 8px;
+    border: 1px solid var(--keyline-light);
+    border-radius: 2px;
+  }
+
+  .idea-title {
+    font-family: 'Roboto Flex', sans-serif;
+    font-variation-settings: 'wdth' 110, 'wght' 400, 'opsz' 48;
+    font-size: clamp(24px, 2.5vw, 32px);
+    color: var(--dun);
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+
+  .idea-subtitle {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--dun);
+    opacity: 0.35;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .idea-description {
+    font-size: 13px;
+    line-height: 1.75;
+    color: var(--dun);
+    opacity: 0.4;
+    max-width: 480px;
+    margin-bottom: 20px;
+  }
+
+  .idea-interactions {
+    margin-top: 4px;
+  }
+
+  .idea-interactions-label {
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--dun);
+    opacity: 0.2;
+    margin-bottom: 8px;
+  }
+
+  .idea-interaction-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .interaction-chip {
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--dun);
+    opacity: 0.3;
+    padding: 4px 10px;
+    border: 1px solid var(--keyline-light);
+    border-radius: 2px;
+  }
+
+  .idea-ai-note {
+    margin-top: 16px;
+    padding: 12px 16px;
+    background: rgba(242, 92, 84, 0.04);
+    border-left: 2px solid rgba(242, 92, 84, 0.2);
+    border-radius: 0 3px 3px 0;
+  }
+
+  .idea-ai-note-label {
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--bittersweet);
+    opacity: 0.5;
+    margin-bottom: 4px;
+  }
+
+  .idea-ai-note p {
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--dun);
+    opacity: 0.35;
+  }
+
+  /* ─── ACTIONS ─── */
+  .idea-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 32px;
+  }
+
+  .btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 22px;
+    border: 1px solid var(--keyline-light);
+    border-radius: 3px;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+
+  .btn svg { width: 12px; height: 12px; }
+
+  .btn-approve {
+    color: var(--bittersweet);
+    border-color: rgba(242, 92, 84, 0.25);
+  }
+
+  .btn-approve:hover {
+    background: var(--bittersweet);
+    color: var(--gunmetal);
+    border-color: var(--bittersweet);
+  }
+
+  .btn-pass {
+    color: var(--dun);
+    opacity: 0.3;
+  }
+
+  .btn-pass:hover {
+    opacity: 0.6;
+    border-color: rgba(214, 197, 171, 0.25);
+  }
+
+  .btn-undo {
+    color: var(--dun);
+    opacity: 0.4;
+    border-color: rgba(214, 197, 171, 0.15);
+  }
+
+  .btn-undo:hover { opacity: 0.7; }
+
+  .idea-card.approved .idea-actions .btn-approve,
+  .idea-card.approved .idea-actions .btn-pass { display: none; }
+
+  .idea-card:not(.approved) .idea-actions .btn-undo { display: none; }
+
+  .approved-badge {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--bittersweet);
+    opacity: 0.7;
+  }
+
+  .approved-badge svg { width: 14px; height: 14px; }
+
+  .idea-card.approved .approved-badge { display: flex; }
+
+  /* ─── SKETCH PANEL ─── */
+  .idea-sketch {
+    position: relative;
+    background: rgba(214, 197, 171, 0.02);
+    border-left: 1px solid var(--keyline);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    min-height: 420px;
+  }
+
+  .idea-card:nth-child(even) .idea-sketch {
+    border-left: none;
+    border-right: 1px solid var(--keyline);
+  }
+
+  .sketch-canvas {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    .idea-card,
+    .idea-card:nth-child(even) {
+      grid-template-columns: 1fr;
+    }
+
+    .idea-card:nth-child(even) .idea-sketch { order: 0; }
+
+    .idea-sketch {
+      min-height: 280px;
+      border-left: none !important;
+      border-right: none !important;
+      border-top: 1px solid var(--keyline);
+    }
+
+    .idea-content { padding: 32px 28px; }
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .idea-card {
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .idea-card:nth-child(1) { animation-delay: 0.05s; }
+  .idea-card:nth-child(2) { animation-delay: 0.1s; }
+  .idea-card:nth-child(3) { animation-delay: 0.15s; }
+  .idea-card:nth-child(4) { animation-delay: 0.2s; }
+  .idea-card:nth-child(5) { animation-delay: 0.25s; }
+  .idea-card:nth-child(6) { animation-delay: 0.3s; }
+  .idea-card:nth-child(7) { animation-delay: 0.35s; }
+  .idea-card:nth-child(8) { animation-delay: 0.4s; }
+
+  .idea-card.approved {
+    transition: background 0.3s ease, opacity 0.3s ease;
+  }
+
+  .idea-card.passed {
+    transition: opacity 0.5s ease;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <span class="header-logo">Juanemo</span>
+    <span class="header-phase">Experiment Ideas</span>
+  </div>
+  <div class="header-right">
+    <span class="approved-count" id="approvedCount">
+      <span class="num" id="approvedNum">0</span> Approved
+    </span>
+    <button class="copy-all-btn" id="copyAllBtn" onclick="copyApproved()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+        <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+      </svg>
+      Copy All to Clipboard
+    </button>
+  </div>
+</header>
+
+<!-- INTRO -->
+<section class="intro">
+  <div class="intro-number">Phase Next — Brainstorm</div>
+  <h1>What should we build?</h1>
+  <p>Experiments that are only possible now because of AI. Each one should be interactive, delightful, and let you create or save something. Approve the ones that excite you — pass on the rest.</p>
+</section>
+
+<!-- IDEAS -->
+<div class="ideas-grid" id="ideasGrid"></div>
+
+<script>
+const IDEAS = [
+  {
+    id: 'sentiment-type',
+    number: '01',
+    title: 'Sentiment Typography',
+    subtitle: 'Type a feeling, watch letters transform',
+    description: 'A live text input where every keystroke reshapes the wordmark. Claude analyzes the emotional tone of what you\'re typing in real-time and maps sentiment to Roboto Flex axes — joy expands width and lifts weight, anger condenses and sharpens, melancholy drops optical size and thins. The typography becomes a mirror of your mood. You\'re not just writing words, you\'re sculpting them.',
+    tags: ['Claude API', 'Real-time', 'Generative'],
+    interactions: ['Type anything', 'Watch axes shift live', 'Save as poster image', 'Share unique URL'],
+    aiNote: 'Claude streams sentiment analysis as you type — not just positive/negative, but nuanced dimensions like arousal, dominance, and valence. Each dimension maps to a different axis. The mapping is the creative work: how does "wistful" feel in font weight?',
+    sketch: drawSentimentSketch,
+  },
+  {
+    id: 'dream-composer',
+    number: '02',
+    title: 'Dream Composer',
+    subtitle: 'Describe a vibe, get a typographic composition',
+    description: 'Type a scene, a feeling, or a memory — "rain on a tin roof at 3am" or "the first warm day after winter." Claude interprets the description and generates a unique typographic composition: choosing axis values, animation curves, colors, and spatial arrangements that evoke the mood. No two outputs are the same. Each composition is a one-of-a-kind poster you can save.',
+    tags: ['Claude API', 'Generative Art', 'Save/Export'],
+    interactions: ['Natural language input', 'Generate composition', 'Remix / regenerate', 'Download as PNG poster'],
+    aiNote: 'Claude returns structured JSON: axis ranges per character, animation timing, easing curves, color temperature, and layout parameters. The rendering engine interprets these into a full typographic scene. Claude is the art director, the browser is the printer.',
+    sketch: drawDreamSketch,
+  },
+  {
+    id: 'type-telephone',
+    number: '03',
+    title: 'Type Telephone',
+    subtitle: 'Collaborative AI/human evolution chain',
+    description: 'A twist on the telephone game. You set the starting typography — choose axis values for the word JUANEMO. Then Claude "interprets" what it sees (describing the type\'s personality) and generates the next variation. Then you react to Claude\'s version. Back and forth, 10 rounds. Watch the typography evolve through a human-AI collaboration that neither side fully controls. Save the entire evolution as a filmstrip.',
+    tags: ['Claude API', 'Collaborative', 'Turn-based'],
+    interactions: ['Adjust sliders to set axes', 'Watch Claude\'s interpretation', 'React and counter-adjust', 'Save evolution filmstrip'],
+    aiNote: 'Claude sees a description of the current axis values and the history of all previous turns. It doesn\'t just randomize — it develops an aesthetic argument, pushing the typography in a direction it finds interesting while responding to your moves. The conversation IS the art.',
+    sketch: drawTelephoneSketch,
+  },
+  {
+    id: 'voice-sculpture',
+    number: '04',
+    title: 'Voice Sculpture',
+    subtitle: 'Speak and watch your voice become type',
+    description: 'Use your microphone. As you speak, the Web Audio API captures pitch, volume, cadence, and rhythm. These audio features drive the typography in real-time — whisper and the letters thin to hairline, shout and they slam to black weight. Speak in rhythm and the letters dance. Claude transcribes and adds a semantic layer: the meaning of your words further transforms the axes. Your voice becomes a physical, visible thing.',
+    tags: ['Web Audio API', 'Claude API', 'Real-time'],
+    interactions: ['Speak into mic', 'Watch real-time transformation', 'Record a 15-second sculpture', 'Save as looping animation/GIF'],
+    aiNote: 'Two parallel inputs: audio signal processing (pitch, amplitude, spectral centroid → axis values) runs locally at 60fps. Meanwhile, Claude transcribes chunks and returns sentiment overlays every ~2 seconds. The result layers physical voice qualities with semantic meaning.',
+    sketch: drawVoiceSketch,
+  },
+  {
+    id: 'type-dna',
+    number: '05',
+    title: 'Typographic DNA',
+    subtitle: 'Breed, mutate, and evolve letterforms',
+    description: 'Genetic algorithm meets variable fonts. Start with two parent "organisms" — each is a set of Roboto Flex axis values. They breed, creating offspring with mixed traits. Random mutations introduce surprises. You play natural selection: pick your favorites each generation and watch the population evolve toward your taste. After 10 generations, you\'ve evolved a typeface personality that\'s uniquely yours. Claude provides commentary on each generation\'s aesthetic trajectory.',
+    tags: ['Genetic Algorithm', 'Claude API', 'Interactive'],
+    interactions: ['Select favorites each generation', 'Watch evolution over 10 rounds', 'Introduce mutations', 'Export final "species" as CSS'],
+    aiNote: 'Claude acts as a typography critic, analyzing each generation: "Generation 5 is converging toward a brutalist direction — high weight, condensed width. The population lost its optical size diversity in generation 3." This commentary makes the evolution legible and educational.',
+    sketch: drawDNASketch,
+  },
+  {
+    id: 'axis-synesthesia',
+    number: '06',
+    title: 'Axis Synesthesia',
+    subtitle: 'See music as typography, hear fonts as sound',
+    description: 'A bidirectional translation between sound and type. Drop in a Spotify URL or upload audio — Claude analyzes the track\'s energy, tempo, key, and mood, then maps them to a typographic animation synced to the beat. Flip it: adjust font axes with sliders and hear the typography as a synthesized soundscape. Wide letters hum low, condensed letters ring high. Weight controls resonance. It\'s synesthesia you can actually experience.',
+    tags: ['Web Audio API', 'Claude API', 'Tone.js'],
+    interactions: ['Drop a song URL', 'Watch synced type animation', 'Play the font as a synth', 'Record and share a 30s clip'],
+    aiNote: 'Claude analyzes the uploaded audio track and returns a timestamped score: axis keyframes synced to beats, drops, and transitions. For the reverse direction (type→sound), Tone.js synthesizes in real-time based on axis values. Claude adds poetic descriptions: "This typeface sounds like a cello in an empty cathedral."',
+    sketch: drawSynesthesiaSketch,
+  },
+  {
+    id: 'translation-morph',
+    number: '07',
+    title: 'Translation Morph',
+    subtitle: 'Watch meaning change shape across languages',
+    description: 'Type a word in English. Claude translates it into 12 languages — but each translation gets axis values that reflect the cultural/phonetic character of the language. The Japanese translation might be precise and narrow, the Italian broad and warm, the German structured and heavy. Watch the same meaning morph through languages, each letterform embodying the character of its tongue. A meditation on how language shapes perception.',
+    tags: ['Claude API', 'Cultural', 'Educational'],
+    interactions: ['Type any word', 'Cycle through 12 languages', 'See axis rationale per language', 'Save the full morphing sequence'],
+    aiNote: 'Claude provides both the translation AND a creative rationale for axis choices: "Arabic flows right-to-left with calligraphic tradition, so the width opens generously at 130 and the weight carries the authority of Kufic script." The axis choices are defensible creative decisions, not random.',
+    sketch: drawTranslationSketch,
+  },
+  {
+    id: 'portrait-type',
+    number: '08',
+    title: 'Typographic Portrait',
+    subtitle: 'Your face, rendered entirely in font axes',
+    description: 'Use your webcam or upload a photo. Claude Vision analyzes the image — face shape, features, expression, lighting, mood — and generates a typographic portrait. Not ASCII art: each character in JUANEMO gets axis values that map to spatial regions of your face. Wider where your face is wider, bolder where shadows fall, lighter in highlights. The result is an abstract portrait made entirely of type. Frame-worthy.',
+    tags: ['Claude Vision', 'Webcam', 'Generative Art'],
+    interactions: ['Webcam capture or upload', 'Generate typographic portrait', 'Adjust mapping intensity', 'Download as high-res poster'],
+    aiNote: 'Claude Vision receives the image and returns a spatial mapping: a grid of axis values where each cell corresponds to a region of the face. This goes beyond simple brightness→weight mapping — Claude understands facial structure and makes artistic decisions about which axes emphasize which features.',
+    sketch: drawPortraitSketch,
+  },
+];
+
+// ─── RENDER ───
+const grid = document.getElementById('ideasGrid');
+
+IDEAS.forEach((idea, i) => {
+  const card = document.createElement('div');
+  card.className = 'idea-card';
+  card.id = `card-${idea.id}`;
+  card.dataset.id = idea.id;
+
+  card.innerHTML = `
+    <div class="idea-content">
+      <div class="idea-top">
+        <div class="idea-meta">
+          <span class="idea-number">${idea.number}</span>
+          <div class="idea-tags">
+            ${idea.tags.map(t => `<span class="idea-tag">${t}</span>`).join('')}
+          </div>
+        </div>
+        <h2 class="idea-title">${idea.title}</h2>
+        <div class="idea-subtitle">${idea.subtitle}</div>
+        <p class="idea-description">${idea.description}</p>
+        <div class="idea-ai-note">
+          <div class="idea-ai-note-label">Why AI Makes This Possible</div>
+          <p>${idea.aiNote}</p>
+        </div>
+        <div class="idea-interactions">
+          <div class="idea-interactions-label">Interactions</div>
+          <div class="idea-interaction-list">
+            ${idea.interactions.map(i => `<span class="interaction-chip">${i}</span>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="idea-actions">
+        <button class="btn btn-approve" onclick="approve('${idea.id}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          Approve
+        </button>
+        <button class="btn btn-pass" onclick="pass('${idea.id}')">
+          Pass
+        </button>
+        <button class="btn btn-undo" onclick="undo('${idea.id}')">
+          Undo
+        </button>
+        <div class="approved-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          Approved
+        </div>
+      </div>
+    </div>
+    <div class="idea-sketch">
+      <canvas class="sketch-canvas" id="sketch-${idea.id}"></canvas>
+    </div>
+  `;
+
+  grid.appendChild(card);
+});
+
+// Init sketches after DOM is ready
+requestAnimationFrame(() => {
+  IDEAS.forEach(idea => {
+    const canvas = document.getElementById(`sketch-${idea.id}`);
+    if (canvas && idea.sketch) {
+      initCanvas(canvas);
+      idea.sketch(canvas);
+    }
+  });
+});
+
+function initCanvas(canvas) {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  canvas.style.width = rect.width + 'px';
+  canvas.style.height = rect.height + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return ctx;
+}
+
+// ─── APPROVE / PASS ───
+const approved = new Set();
+
+function approve(id) {
+  approved.add(id);
+  document.getElementById(`card-${id}`).classList.add('approved');
+  document.getElementById(`card-${id}`).classList.remove('passed');
+  updateCount();
+}
+
+function pass(id) {
+  approved.delete(id);
+  document.getElementById(`card-${id}`).classList.add('passed');
+  document.getElementById(`card-${id}`).classList.remove('approved');
+  updateCount();
+}
+
+function undo(id) {
+  approved.delete(id);
+  document.getElementById(`card-${id}`).classList.remove('approved', 'passed');
+  updateCount();
+}
+
+function updateCount() {
+  const n = approved.size;
+  document.getElementById('approvedNum').textContent = n;
+  document.getElementById('approvedCount').classList.toggle('has-items', n > 0);
+  document.getElementById('copyAllBtn').classList.toggle('visible', n > 0);
+}
+
+function copyApproved() {
+  const items = IDEAS.filter(i => approved.has(i.id));
+  const text = items.map(i => {
+    return `## ${i.number} — ${i.title}\n**${i.subtitle}**\n\n${i.description}\n\n**Why AI:** ${i.aiNote}\n\n**Interactions:** ${i.interactions.join(' · ')}\n**Tags:** ${i.tags.join(', ')}`;
+  }).join('\n\n---\n\n');
+
+  const header = `# Juanemo — Approved Experiment Ideas\n_${items.length} experiment${items.length !== 1 ? 's' : ''} approved on ${new Date().toLocaleDateString()}_\n\n---\n\n`;
+
+  navigator.clipboard.writeText(header + text).then(() => {
+    const btn = document.getElementById('copyAllBtn');
+    btn.classList.add('copied');
+    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copy All to Clipboard`;
+    }, 2000);
+  });
+}
+
+// ─── SKETCH FUNCTIONS ───
+// Colors from the design system
+const BITTER = '#F25C54';
+const DUN = '#D6C5AB';
+const GUN = '#1F2627';
+
+function drawSentimentSketch(canvas) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+
+  // Animated sentiment wave
+  let frame = 0;
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+
+    // Word "JUANEMO" with varying weights suggesting sentiment shift
+    const letters = 'JUANEMO'.split('');
+    const baseX = w / 2 - 90;
+    const baseY = h / 2;
+
+    letters.forEach((letter, i) => {
+      const phase = frame * 0.02 + i * 0.8;
+      const wave = Math.sin(phase);
+      const weight = 300 + wave * 300;
+      const width = 80 + wave * 40;
+
+      ctx.font = `${weight} ${28}px 'Roboto Flex'`;
+      ctx.fillStyle = wave > 0.3 ? BITTER : (wave < -0.3 ? `rgba(214,197,171,0.25)` : `rgba(214,197,171,${0.3 + wave * 0.2})`);
+      ctx.textAlign = 'left';
+      ctx.fillText(letter, baseX + i * 28 + wave * 3, baseY + wave * 8);
+    });
+
+    // Sentiment indicator line
+    ctx.beginPath();
+    ctx.strokeStyle = `rgba(242, 92, 84, 0.15)`;
+    ctx.lineWidth = 1;
+    for (let x = 40; x < w - 40; x++) {
+      const y = h * 0.78 + Math.sin(frame * 0.015 + x * 0.02) * 15;
+      x === 40 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Labels
+    ctx.font = '500 8px DM Sans';
+    ctx.fillStyle = `rgba(214,197,171,0.15)`;
+    ctx.letterSpacing = '0.1em';
+    ctx.textAlign = 'center';
+    ctx.fillText('JOY', w * 0.2, h * 0.2);
+    ctx.fillText('ANGER', w * 0.8, h * 0.25);
+    ctx.fillText('CALM', w * 0.5, h * 0.88);
+
+    frame++;
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function drawDreamSketch(canvas) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+
+  let frame = 0;
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+
+    // Floating composition elements
+    const time = frame * 0.008;
+
+    // Abstract shapes representing generated compositions
+    for (let i = 0; i < 5; i++) {
+      const x = w * (0.2 + i * 0.15) + Math.sin(time + i) * 20;
+      const y = h * (0.3 + Math.sin(time * 0.7 + i * 1.2) * 0.15);
+      const size = 30 + Math.sin(time + i * 0.5) * 10;
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(time * 0.3 + i);
+
+      ctx.strokeStyle = i === 2 ? `rgba(242,92,84,0.2)` : `rgba(214,197,171,${0.06 + i * 0.02})`;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(-size/2, -size/2, size, size);
+      ctx.restore();
+    }
+
+    // Prompt text suggestion
+    ctx.font = 'italic 400 11px DM Sans';
+    ctx.fillStyle = 'rgba(214,197,171,0.12)';
+    ctx.textAlign = 'center';
+    ctx.fillText('"rain on a tin roof at 3am"', w / 2, h * 0.75);
+
+    // Output type
+    const letters = 'JUANEMO'.split('');
+    letters.forEach((l, i) => {
+      const drift = Math.sin(time * 0.5 + i * 0.9) * 6;
+      const opacity = 0.15 + Math.sin(time + i * 0.7) * 0.08;
+      ctx.font = `${200 + Math.sin(time + i) * 100} 32px 'Roboto Flex'`;
+      ctx.fillStyle = `rgba(214,197,171,${opacity})`;
+      ctx.textAlign = 'left';
+      ctx.fillText(l, 60 + i * 32, h * 0.45 + drift);
+    });
+
+    frame++;
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function drawTelephoneSketch(canvas) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  let frame = 0;
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    const t = frame * 0.01;
+
+    // Evolution filmstrip — 5 stages
+    const stages = 5;
+    const stageH = (h - 80) / stages;
+
+    for (let s = 0; s < stages; s++) {
+      const y = 40 + s * stageH;
+      const progress = s / (stages - 1);
+
+      // Stage line
+      ctx.strokeStyle = `rgba(214,197,171,0.06)`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(30, y + stageH);
+      ctx.lineTo(w - 30, y + stageH);
+      ctx.stroke();
+
+      // Round number
+      ctx.font = '500 7px DM Sans';
+      ctx.fillStyle = s % 2 === 0 ? `rgba(242,92,84,0.25)` : `rgba(214,197,171,0.15)`;
+      ctx.textAlign = 'left';
+      ctx.fillText(s % 2 === 0 ? 'YOU' : 'AI', 30, y + 15);
+
+      // Type sample evolving
+      const wght = 300 + progress * 500 + Math.sin(t + s) * 50;
+      const wdth = 120 - progress * 60 + Math.sin(t * 0.7 + s) * 15;
+      ctx.font = `${wght} 20px 'Roboto Flex'`;
+      ctx.fillStyle = `rgba(214,197,171,${0.12 + progress * 0.12})`;
+      ctx.textAlign = 'center';
+      ctx.fillText('JUANEMO', w / 2, y + stageH * 0.6);
+    }
+
+    // Arrow connecting stages
+    ctx.strokeStyle = `rgba(242,92,84,0.1)`;
+    ctx.setLineDash([3, 5]);
+    ctx.beginPath();
+    ctx.moveTo(w / 2, 60);
+    ctx.lineTo(w / 2, h - 40);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    frame++;
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function drawVoiceSketch(canvas) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  let frame = 0;
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    const t = frame * 0.015;
+
+    // Sound wave visualization
+    ctx.beginPath();
+    ctx.strokeStyle = `rgba(242,92,84,0.12)`;
+    ctx.lineWidth = 1.5;
+    for (let x = 30; x < w - 30; x++) {
+      const amp = 25 * Math.sin(t * 2) * Math.sin(x * 0.05);
+      const y = h * 0.3 + Math.sin(t * 3 + x * 0.03) * amp;
+      x === 30 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Second harmonic
+    ctx.beginPath();
+    ctx.strokeStyle = `rgba(214,197,171,0.06)`;
+    ctx.lineWidth = 1;
+    for (let x = 30; x < w - 30; x++) {
+      const amp = 15 * Math.sin(t * 1.5);
+      const y = h * 0.3 + Math.sin(t * 2 + x * 0.06) * amp;
+      x === 30 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Typography responding to "voice"
+    const letters = 'JUANEMO'.split('');
+    const amplitude = Math.abs(Math.sin(t * 2));
+
+    letters.forEach((l, i) => {
+      const wght = 200 + amplitude * 600 + Math.sin(t + i * 0.5) * 100;
+      const y = h * 0.62 + Math.sin(t * 2.5 + i * 0.4) * amplitude * 12;
+      ctx.font = `${Math.min(800, Math.max(100, wght))} 28px 'Roboto Flex'`;
+      ctx.fillStyle = amplitude > 0.6 ? `rgba(242,92,84,${0.2 + amplitude * 0.15})` : `rgba(214,197,171,${0.1 + amplitude * 0.15})`;
+      ctx.textAlign = 'left';
+      ctx.fillText(l, 65 + i * 28, y);
+    });
+
+    // Mic icon hint
+    ctx.beginPath();
+    ctx.arc(w / 2, h * 0.88, 8, 0, Math.PI, true);
+    ctx.moveTo(w / 2 - 8, h * 0.88);
+    ctx.lineTo(w / 2 - 8, h * 0.88 - 14);
+    ctx.arc(w / 2, h * 0.88 - 14, 8, Math.PI, 0, true);
+    ctx.lineTo(w / 2 + 8, h * 0.88);
+    ctx.strokeStyle = `rgba(214,197,171,0.1)`;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    frame++;
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function drawDNASketch(canvas) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  let frame = 0;
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    const t = frame * 0.012;
+
+    // DNA helix
+    const strands = 20;
+    for (let i = 0; i < strands; i++) {
+      const progress = i / strands;
+      const y = 30 + progress * (h - 60);
+      const x1 = w / 2 + Math.sin(t + progress * 8) * 60;
+      const x2 = w / 2 - Math.sin(t + progress * 8) * 60;
+      const depth = (Math.sin(t + progress * 8) + 1) / 2;
+
+      // Connecting rung
+      ctx.beginPath();
+      ctx.moveTo(x1, y);
+      ctx.lineTo(x2, y);
+      ctx.strokeStyle = `rgba(214,197,171,${0.03 + depth * 0.04})`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Nodes
+      ctx.beginPath();
+      ctx.arc(x1, y, 2 + depth * 2, 0, Math.PI * 2);
+      ctx.fillStyle = depth > 0.6 ? `rgba(242,92,84,${depth * 0.3})` : `rgba(214,197,171,${0.05 + depth * 0.1})`;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(x2, y, 2 + (1 - depth) * 2, 0, Math.PI * 2);
+      ctx.fillStyle = (1-depth) > 0.6 ? `rgba(242,92,84,${(1-depth) * 0.3})` : `rgba(214,197,171,${0.05 + (1-depth) * 0.1})`;
+      ctx.fill();
+    }
+
+    // Generation label
+    ctx.font = '500 8px DM Sans';
+    ctx.fillStyle = 'rgba(214,197,171,0.12)';
+    ctx.textAlign = 'center';
+    const gen = Math.floor((Math.sin(t * 0.3) + 1) * 5) + 1;
+    ctx.fillText(`GENERATION ${gen}`, w / 2, h - 20);
+
+    frame++;
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function drawSynesthesiaSketch(canvas) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  let frame = 0;
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    const t = frame * 0.018;
+
+    // Frequency bars
+    const bars = 24;
+    for (let i = 0; i < bars; i++) {
+      const x = 30 + i * ((w - 60) / bars);
+      const barW = (w - 60) / bars - 2;
+      const amp = Math.abs(Math.sin(t * 2 + i * 0.5)) * Math.abs(Math.sin(t + i * 0.3));
+      const barH = 8 + amp * 80;
+
+      ctx.fillStyle = amp > 0.5 ? `rgba(242,92,84,${amp * 0.25})` : `rgba(214,197,171,${0.03 + amp * 0.06})`;
+      ctx.fillRect(x, h * 0.55 - barH / 2, barW, barH);
+    }
+
+    // Typography synced to "beat"
+    const beat = Math.abs(Math.sin(t * 3));
+    const letters = 'JUANEMO'.split('');
+    letters.forEach((l, i) => {
+      const wght = 200 + beat * 500;
+      const scale = 0.9 + beat * 0.15;
+      ctx.save();
+      ctx.translate(50 + i * 34, h * 0.25);
+      ctx.scale(1, scale);
+      ctx.font = `${wght} 26px 'Roboto Flex'`;
+      ctx.fillStyle = `rgba(214,197,171,${0.1 + beat * 0.15})`;
+      ctx.textAlign = 'left';
+      ctx.fillText(l, 0, 0);
+      ctx.restore();
+    });
+
+    // Musical notation hint
+    ctx.font = '400 9px DM Sans';
+    ctx.fillStyle = 'rgba(214,197,171,0.08)';
+    ctx.textAlign = 'center';
+    ctx.fillText('♩  ♪  ♫  ♬', w / 2, h * 0.85);
+
+    frame++;
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function drawTranslationSketch(canvas) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  let frame = 0;
+
+  const langs = ['English', '日本語', 'العربية', 'Deutsch', 'Italiano', 'Português', '中文', 'Français'];
+  let currentLang = 0;
+  let morphProgress = 0;
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    const t = frame * 0.01;
+
+    morphProgress += 0.004;
+    if (morphProgress > 1) {
+      morphProgress = 0;
+      currentLang = (currentLang + 1) % langs.length;
+    }
+
+    // Language label
+    ctx.font = '500 8px DM Sans';
+    ctx.fillStyle = `rgba(242,92,84,${0.2 + Math.sin(t) * 0.1})`;
+    ctx.textAlign = 'center';
+    ctx.fillText(langs[currentLang].toUpperCase(), w / 2, h * 0.2);
+
+    // Morphing type
+    const easeProgress = morphProgress < 0.5
+      ? 2 * morphProgress * morphProgress
+      : 1 - (-2 * morphProgress + 2) ** 2 / 2;
+
+    const wght = 300 + currentLang * 60 + easeProgress * 80;
+    const wdth = 60 + currentLang * 10 + easeProgress * 20;
+
+    ctx.font = `${wght} 36px 'Roboto Flex'`;
+    ctx.fillStyle = `rgba(214,197,171,${0.15 + easeProgress * 0.1})`;
+    ctx.textAlign = 'center';
+    ctx.fillText('JUANEMO', w / 2, h * 0.48);
+
+    // Language orbit
+    const radius = Math.min(w, h) * 0.3;
+    langs.forEach((lang, i) => {
+      const angle = (i / langs.length) * Math.PI * 2 + t * 0.3;
+      const x = w / 2 + Math.cos(angle) * radius;
+      const y = h * 0.65 + Math.sin(angle) * radius * 0.25;
+      const isActive = i === currentLang;
+
+      ctx.font = '400 7px DM Sans';
+      ctx.fillStyle = isActive ? `rgba(242,92,84,0.4)` : `rgba(214,197,171,0.08)`;
+      ctx.textAlign = 'center';
+      ctx.fillText(lang, x, y);
+
+      if (isActive) {
+        ctx.beginPath();
+        ctx.arc(x, y + 6, 1.5, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(242,92,84,0.3)`;
+        ctx.fill();
+      }
+    });
+
+    frame++;
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function drawPortraitSketch(canvas) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  let frame = 0;
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    const t = frame * 0.008;
+
+    // Abstract face grid made of type characters
+    const gridCols = 7;
+    const gridRows = 9;
+    const cellW = 28;
+    const cellH = 24;
+    const startX = (w - gridCols * cellW) / 2;
+    const startY = (h - gridRows * cellH) / 2 - 10;
+
+    // Face shape mask — elliptical
+    for (let r = 0; r < gridRows; r++) {
+      for (let c = 0; c < gridCols; c++) {
+        const cx = (c - gridCols / 2 + 0.5) / (gridCols / 2);
+        const cy = (r - gridRows / 2 + 0.5) / (gridRows / 2);
+        const dist = Math.sqrt(cx * cx * 0.8 + cy * cy);
+
+        if (dist > 1.05) continue;
+
+        const x = startX + c * cellW;
+        const y = startY + r * cellH;
+
+        // Map face regions to weight
+        const isEyeZone = r >= 2 && r <= 3 && (c <= 2 || c >= 4);
+        const isNoseZone = r >= 4 && r <= 5 && c >= 2 && c <= 4;
+        const isMouthZone = r >= 6 && r <= 7 && c >= 1 && c <= 5;
+
+        let wght, opacity;
+        if (isEyeZone) {
+          wght = 700 + Math.sin(t + c) * 100;
+          opacity = 0.25;
+        } else if (isNoseZone) {
+          wght = 400;
+          opacity = 0.12;
+        } else if (isMouthZone) {
+          wght = 500 + Math.sin(t * 2) * 100;
+          opacity = 0.18;
+        } else {
+          wght = 250 + (1 - dist) * 200;
+          opacity = 0.06 + (1 - dist) * 0.08;
+        }
+
+        const letter = 'JUANEMO'[c % 7];
+        ctx.font = `${wght} 14px 'Roboto Flex'`;
+        ctx.fillStyle = isEyeZone ? `rgba(242,92,84,${opacity})` : `rgba(214,197,171,${opacity})`;
+        ctx.textAlign = 'center';
+        ctx.fillText(letter, x + cellW / 2, y + cellH / 2 + 4);
+      }
+    }
+
+    // Camera frame hint
+    ctx.strokeStyle = 'rgba(214,197,171,0.05)';
+    ctx.lineWidth = 1;
+    const fx = w * 0.15, fy = h * 0.12, fw = w * 0.7, fh = h * 0.76;
+    const corner = 12;
+
+    // Top-left corner
+    ctx.beginPath();
+    ctx.moveTo(fx, fy + corner); ctx.lineTo(fx, fy); ctx.lineTo(fx + corner, fy);
+    ctx.stroke();
+    // Top-right
+    ctx.beginPath();
+    ctx.moveTo(fx + fw - corner, fy); ctx.lineTo(fx + fw, fy); ctx.lineTo(fx + fw, fy + corner);
+    ctx.stroke();
+    // Bottom-left
+    ctx.beginPath();
+    ctx.moveTo(fx, fh + fy - corner); ctx.lineTo(fx, fh + fy); ctx.lineTo(fx + corner, fh + fy);
+    ctx.stroke();
+    // Bottom-right
+    ctx.beginPath();
+    ctx.moveTo(fx + fw - corner, fh + fy); ctx.lineTo(fx + fw, fh + fy); ctx.lineTo(fx + fw, fh + fy - corner);
+    ctx.stroke();
+
+    frame++;
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+</script>
+</body>
+</html>

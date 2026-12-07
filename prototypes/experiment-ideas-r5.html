@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juanemo — Experiment Ideas R5: Stock Collage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gunmetal: #1F2627;
+    --bone: #EBE2D6;
+    --bittersweet: #F25C54;
+    --dun: #D6C5AB;
+    --outer-space: #364245;
+    --keyline: rgba(214, 197, 171, 0.08);
+    --keyline-light: rgba(214, 197, 171, 0.12);
+    /* Collage accent palette */
+    --collage-ochre: #C8923C;
+    --collage-ink: #2B2B3D;
+    --collage-paper: #F0E6D3;
+    --collage-rust: #A0522D;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html {
+    background: var(--gunmetal);
+    color: var(--dun);
+    font-family: 'DM Sans', sans-serif;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(214,197,171,0.15) transparent;
+  }
+
+  body { min-height: 100vh; -webkit-font-smoothing: antialiased; }
+
+  .header {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--gunmetal);
+    border-bottom: 1px solid var(--keyline);
+    padding: 20px clamp(24px, 5vw, 80px);
+    display: flex; align-items: center; justify-content: space-between;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  .header-left { display: flex; align-items: baseline; gap: 14px; }
+  .header-logo {
+    font-family: 'Roboto Flex', sans-serif;
+    font-variation-settings: 'wdth' 85, 'wght' 600, 'opsz' 24;
+    font-size: 18px; color: var(--dun); letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .header-phase {
+    font-size: 9px; font-weight: 500; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--collage-ochre); opacity: 0.7;
+  }
+  .header-right { display: flex; align-items: center; gap: 16px; }
+  .approved-count {
+    font-size: 10px; font-weight: 500; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--dun); opacity: 0.3; transition: opacity 0.3s ease;
+  }
+  .approved-count.has-items { opacity: 0.7; }
+  .approved-count .num { color: var(--bittersweet); font-weight: 600; }
+  .copy-all-btn {
+    display: none; align-items: center; gap: 7px;
+    padding: 8px 18px; background: transparent;
+    border: 1px solid var(--bittersweet); border-radius: 3px;
+    color: var(--bittersweet); font-family: 'DM Sans', sans-serif;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; cursor: pointer; transition: all 0.25s ease;
+  }
+  .copy-all-btn.visible { display: flex; }
+  .copy-all-btn:hover { background: var(--bittersweet); color: var(--gunmetal); }
+  .copy-all-btn svg { width: 13px; height: 13px; }
+  .copy-all-btn.copied { border-color: rgba(214,197,171,0.3); color: var(--dun); background: transparent; }
+
+  .intro { padding: 80px clamp(24px, 5vw, 80px) 60px; max-width: 760px; }
+  .intro-number {
+    font-size: 9px; font-weight: 500; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--collage-ochre); opacity: 0.6; margin-bottom: 20px;
+  }
+  .intro h1 {
+    font-family: 'Roboto Flex', sans-serif;
+    font-variation-settings: 'wdth' 120, 'wght' 300, 'opsz' 72;
+    font-size: clamp(36px, 5vw, 56px); color: var(--dun); line-height: 1.1; margin-bottom: 24px;
+  }
+  .intro p {
+    font-size: 14px; line-height: 1.8; color: var(--dun); opacity: 0.4; max-width: 560px;
+  }
+  .intro p em { color: var(--collage-ochre); font-style: normal; opacity: 0.7; }
+
+  .ideas-grid {
+    padding: 0 0 120px;
+    display: flex; flex-direction: column; gap: 1px; background: var(--keyline);
+  }
+
+  .idea-card {
+    background: var(--gunmetal);
+    display: grid; grid-template-columns: 1fr 380px;
+    gap: 0; min-height: 480px; position: relative; transition: background 0.4s ease;
+  }
+  .idea-card:nth-child(even) { grid-template-columns: 380px 1fr; }
+  .idea-card:nth-child(even) .idea-sketch { order: -1; }
+  .idea-card.approved { background: rgba(31, 38, 39, 0.6); }
+  .idea-card.passed { opacity: 0.25; pointer-events: none; }
+
+  .idea-content {
+    padding: 48px 56px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+
+  .idea-meta { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+  .idea-number {
+    font-size: 9px; font-weight: 500; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--bittersweet); opacity: 0.7;
+  }
+  .idea-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .idea-tag {
+    font-size: 8px; font-weight: 500; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--dun); opacity: 0.25;
+    padding: 3px 8px; border: 1px solid var(--keyline-light); border-radius: 2px;
+  }
+  .idea-tag.collage { color: var(--collage-ochre); border-color: rgba(200,146,60,0.2); opacity: 0.5; }
+
+  .idea-title {
+    font-family: 'Roboto Flex', sans-serif;
+    font-variation-settings: 'wdth' 110, 'wght' 400, 'opsz' 48;
+    font-size: clamp(24px, 2.5vw, 32px); color: var(--dun); line-height: 1.2; margin-bottom: 16px;
+  }
+  .idea-subtitle {
+    font-size: 11px; font-weight: 500; letter-spacing: 0.06em;
+    color: var(--dun); opacity: 0.35; text-transform: uppercase; margin-bottom: 20px;
+  }
+  .idea-description {
+    font-size: 13px; line-height: 1.75; color: var(--dun); opacity: 0.4;
+    max-width: 480px; margin-bottom: 20px;
+  }
+
+  .idea-technique {
+    margin-top: 8px; padding: 12px 16px;
+    background: rgba(200,146,60,0.04);
+    border-left: 2px solid rgba(200,146,60,0.2);
+    border-radius: 0 3px 3px 0;
+  }
+  .idea-technique-label {
+    font-size: 8px; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--collage-ochre); opacity: 0.6; margin-bottom: 4px;
+  }
+  .idea-technique p { font-size: 11px; line-height: 1.6; color: var(--dun); opacity: 0.35; }
+
+  .idea-ai-note {
+    margin-top: 12px; padding: 12px 16px;
+    background: rgba(242, 92, 84, 0.04);
+    border-left: 2px solid rgba(242, 92, 84, 0.2);
+    border-radius: 0 3px 3px 0;
+  }
+  .idea-ai-note-label {
+    font-size: 8px; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--bittersweet); opacity: 0.5; margin-bottom: 4px;
+  }
+  .idea-ai-note p { font-size: 11px; line-height: 1.6; color: var(--dun); opacity: 0.35; }
+
+  .idea-interactions { margin-top: 12px; }
+  .idea-interactions-label {
+    font-size: 8px; font-weight: 600; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--dun); opacity: 0.2; margin-bottom: 8px;
+  }
+  .idea-interaction-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .interaction-chip {
+    font-size: 10px; font-weight: 400; color: var(--dun); opacity: 0.3;
+    padding: 4px 10px; border: 1px solid var(--keyline-light); border-radius: 2px;
+  }
+
+  .idea-actions { display: flex; gap: 8px; margin-top: 32px; }
+  .btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 10px 22px; border: 1px solid var(--keyline-light); border-radius: 3px;
+    background: transparent; font-family: 'DM Sans', sans-serif;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; cursor: pointer; transition: all 0.25s ease;
+  }
+  .btn svg { width: 12px; height: 12px; }
+  .btn-approve { color: var(--bittersweet); border-color: rgba(242,92,84,0.25); }
+  .btn-approve:hover { background: var(--bittersweet); color: var(--gunmetal); border-color: var(--bittersweet); }
+  .btn-pass { color: var(--dun); opacity: 0.3; }
+  .btn-pass:hover { opacity: 0.6; border-color: rgba(214,197,171,0.25); }
+  .btn-undo { color: var(--dun); opacity: 0.4; border-color: rgba(214,197,171,0.15); }
+  .btn-undo:hover { opacity: 0.7; }
+  .idea-card.approved .idea-actions .btn-approve,
+  .idea-card.approved .idea-actions .btn-pass { display: none; }
+  .idea-card:not(.approved) .idea-actions .btn-undo { display: none; }
+  .approved-badge {
+    display: none; align-items: center; gap: 6px;
+    font-size: 9px; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--bittersweet); opacity: 0.7;
+  }
+  .approved-badge svg { width: 14px; height: 14px; }
+  .idea-card.approved .approved-badge { display: flex; }
+
+  .idea-sketch {
+    position: relative; background: rgba(214,197,171,0.015);
+    border-left: 1px solid var(--keyline);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; min-height: 480px;
+  }
+  .idea-card:nth-child(even) .idea-sketch { border-left: none; border-right: 1px solid var(--keyline); }
+  .sketch-canvas { width: 100%; height: 100%; position: absolute; inset: 0; }
+
+  @media (max-width: 900px) {
+    .idea-card, .idea-card:nth-child(even) { grid-template-columns: 1fr; }
+    .idea-card:nth-child(even) .idea-sketch { order: 0; }
+    .idea-sketch { min-height: 300px; border-left: none !important; border-right: none !important; border-top: 1px solid var(--keyline); }
+    .idea-content { padding: 32px 28px; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .idea-card { animation: fadeUp 0.5s ease both; }
+  .idea-card:nth-child(1) { animation-delay: 0.05s; }
+  .idea-card:nth-child(2) { animation-delay: 0.1s; }
+  .idea-card:nth-child(3) { animation-delay: 0.15s; }
+  .idea-card:nth-child(4) { animation-delay: 0.2s; }
+  .idea-card:nth-child(5) { animation-delay: 0.25s; }
+  .idea-card:nth-child(6) { animation-delay: 0.3s; }
+  .idea-card:nth-child(7) { animation-delay: 0.35s; }
+  .idea-card:nth-child(8) { animation-delay: 0.4s; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <span class="header-logo">Juanemo</span>
+    <span class="header-phase">Ideas — Round 5: Stock Collage</span>
+  </div>
+  <div class="header-right">
+    <span class="approved-count" id="approvedCount"><span class="num" id="approvedNum">0</span> Approved</span>
+    <button class="copy-all-btn" id="copyAllBtn" onclick="copyApproved()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+      Copy All to Clipboard
+    </button>
+  </div>
+</header>
+
+<section class="intro">
+  <div class="intro-number">Round 5 — Stock Collage</div>
+  <h1>Cut, layer, destroy, compose</h1>
+  <p>Free stock imagery from Unsplash and Pexels is the raw material. Type a word — <em>"mountain"</em>, <em>"hands"</em>, <em>"neon"</em> — and a flood of photos arrives. Then the real work begins: slice them, stack them, blend them, erase them, collide them. These experiments turn search into a creative act and photographs into something they were never meant to be.</p>
+</section>
+
+<div class="ideas-grid" id="ideasGrid"></div>
+
+<script>
+const BITTER = '#F25C54';
+const DUN = '#D6C5AB';
+const OCHRE = '#C8923C';
+const RUST = '#A0522D';
+const PAPER = '#F0E6D3';
+const INK = '#2B2B3D';
+
+const IDEAS = [
+  {
+    id: 'cut-table',
+    number: '33',
+    title: 'The Cut Table',
+    subtitle: 'A digital cutting mat where you slice stock photos into collage fragments',
+    description: 'The screen is a big wooden cutting table. Search Unsplash for a keyword and a stack of photos drops onto the table like a pile of prints. Pick one up, then use your finger or mouse to draw a cut line — a freehand path that slices the photo into two (or more) irregular pieces. The cut is physical: you see the knife line, hear a paper-tear sound, and the pieces separate with slight physics. Now do it again with a different search. Soon your table is covered in odd-shaped photo fragments from different searches — a mountain peak cut from one image, a hand from another, a neon sign from a third. Push pieces together to compose. Overlap them. Rotate, flip, scale. When you\'re done, the composition gets flattened into a final collage with a subtle paper texture overlay. It feels like making a zine at the kitchen table, but your magazine pile is the entire internet.',
+    tags: ['Unsplash API', 'Canvas', 'Physics'],
+    collageTags: ['Freehand Cut', 'Zine', 'Mixed Media'],
+    technique: 'Cut lines are drawn as SVG paths, then used as clip-path masks on the source image to create the fragments. Each fragment is a separate DOM element (or canvas layer) with independent transform and physics. The cutting interaction uses pointer events with smoothing (Catmull-Rom spline through captured points) so the freehand line feels fluid, not jagged. A subtle paper-fiber displacement map is applied along the cut edge to simulate torn paper. Fragment physics uses a lightweight 2D engine (Matter.js or custom verlet) — pieces slide, bump, and stack on the table surface with friction.',
+    aiNote: 'Claude watches your composition as it develops and offers "complementary search" suggestions. If you\'ve cut out a lot of organic, natural shapes (trees, water, skin), Claude might suggest searching "geometry" or "architecture" to add contrast. It can also identify negative space in your composition and suggest a search term whose results would fill that gap well — "you need something long and horizontal here... try \'horizon\' or \'highway\'."',
+    interactions: ['Search keywords to pull photos', 'Draw freehand cut lines', 'Drag/rotate/scale fragments', 'Push pieces together to compose', 'Export as high-res PNG'],
+    sketch: drawCutTableSketch,
+  },
+  {
+    id: 'exquisite-search',
+    number: '34',
+    title: 'Exquisite Search',
+    subtitle: 'The surrealist parlor game, but with stock photography',
+    description: 'Inspired by the Surrealists\' "Exquisite Corpse" game. The canvas is divided into three horizontal bands — top, middle, bottom. You type a search term for the top band. Unsplash results appear and you pick one. That image fills the top third, but the bottom edge is hidden behind a fold line. Now you type a totally different search for the middle band — you can only see a thin sliver (20px) of the image above, just enough to align edges. You pick from the results and place it. Repeat for the bottom. Unfold the full canvas and the three unrelated images combine into a single surrealist figure: a sky for a head, machinery for a torso, ocean for legs. The seams between bands use a gradient feather so they bleed into each other. The surprise is in the reveal — you never see the full piece until all three bands are placed.',
+    tags: ['Unsplash API', 'Canvas', 'Reveal Animation'],
+    collageTags: ['Exquisite Corpse', 'Surrealism', 'Chance'],
+    technique: 'Each band is an independently scrollable/pannable image container. The "fold" is a CSS mask with a hard edge and an 8px Gaussian blur feather. During composition, bands outside the active one are clipped to show only the alignment sliver. The reveal animation unfolds like paper: a 3D CSS transform rotates each band from -90° to 0° on the X axis, with a slight shadow underneath, top-to-bottom in sequence (400ms stagger). The final composite uses canvas compositing to render the feathered seams, then exports as a single image. Optional: a "shake" mode randomly reassigns which image goes in which band, creating instant variations.',
+    aiNote: 'Claude plays the middle role — you search for the top and bottom, but Claude picks the middle band\'s search term based on what it "imagines" would bridge the two. It analyzes the color palette and dominant shapes of your top band, the color palette of your bottom band, and finds a keyword whose typical Unsplash results would create visual continuity between them. Or you can ask Claude to play fully surrealist and deliberately pick something that clashes.',
+    interactions: ['Search for each of 3 bands', 'Pan/position within each band', 'Reveal the full composite', 'Shake to randomize band assignment', 'Export surrealist collage'],
+    sketch: drawExquisiteSketch,
+  },
+  {
+    id: 'erasure',
+    number: '35',
+    title: 'Erasure',
+    subtitle: 'Erase one photo to reveal another underneath',
+    description: 'Two stock photos are stacked. The top one is fully visible. Your finger or cursor is an eraser — everywhere you touch, the top photo disappears and the one beneath shows through. The eraser has variable size (pinch to resize) and variable softness (hard circle vs feathered edge). The creative act is deciding WHAT to erase: scrub away a person\'s face to reveal a landscape underneath. Erase the sky from a cityscape to expose a painting. The collision of two unrelated images through selective erasure creates surreal composites that neither image could produce alone. Search Unsplash for both layers. Swap which is on top. Undo strokes. When you find a composition you love, freeze it. The result is something between a double exposure and a stencil — part photograph, part absence.',
+    tags: ['Unsplash API', 'Canvas', 'Masking'],
+    collageTags: ['Double Exposure', 'Erasure', 'Reveal'],
+    technique: 'The eraser writes to an alpha mask canvas — white = visible top layer, black = erased (reveals bottom). The feathered brush uses a radial gradient stamp rather than a hard circle, giving smooth, painterly edges to the erased regions. For undo, the mask state is pushed to a history stack every 500ms (debounced during active strokes). The final composite alpha-blends the two images using the mask as a per-pixel alpha channel. An optional "ghost mode" makes the bottom image faintly visible (10% opacity) everywhere before erasing, so you can aim your erasure with intention rather than pure chance.',
+    aiNote: 'Claude analyzes both images and suggests strategic erasure zones: "try erasing the face in the top image — there\'s a flower directly underneath in the bottom image that would replace it perfectly." It uses object detection on both layers to identify overlapping subjects and suggests where the most interesting visual collision would happen. Claude can also auto-generate an "erasure map" that you can apply as a starting point and then refine manually.',
+    interactions: ['Search 2 images (top + bottom)', 'Erase top to reveal bottom', 'Pinch to resize eraser', 'Toggle ghost mode to preview', 'Swap layers / undo strokes', 'Export composite'],
+    sketch: drawErasureSketch,
+  },
+  {
+    id: 'mood-wall',
+    number: '36',
+    title: 'Mood Wall',
+    subtitle: 'Type an emotion and build a visual mood board in seconds',
+    description: 'Type a feeling — "nostalgic", "anxious", "euphoric", "tender" — and Claude interprets it as a series of Unsplash search queries. Not the literal word, but the VISUAL language of that emotion: "nostalgic" becomes searches for "golden hour", "faded film", "vintage car", "grandmother\'s kitchen". A dozen photos stream onto the canvas and auto-arrange themselves into a mood board: large hero images, small supporting thumbnails, overlapping edges, slight rotations. The layout isn\'t a grid — it\'s organic, like a designer pinned them to a corkboard. Drag any image to reposition. Double-click to make one the hero. Long-press to remove. Type another emotion and a second wave of images layers on top, creating emotional tension: "nostalgic" + "furious" produces something confusing and compelling. The mood board grows with every word you feed it.',
+    tags: ['Unsplash API', 'Claude API', 'Auto-Layout'],
+    collageTags: ['Mood Board', 'Emotion', 'Curation'],
+    technique: 'The auto-layout algorithm uses a force-directed graph where each image is a node with mass proportional to its visual weight (determined by contrast and color saturation). A hero image gets 3x mass and gravitates to center. Smaller images orbit with slight overlap (5–15% edge overlap is allowed). Random rotation is clamped to ±5° for the organic "pinned" feel. Images enter with a staggered drop animation (spring physics, slight bounce). The canvas is infinite-scrollable so the mood board can grow in any direction. A subtle corkboard texture underlays everything with pushpin SVGs at image corners.',
+    aiNote: 'Claude is the creative director here. Given an emotion word, it generates 8–12 specific Unsplash queries that capture the VISUAL texture of that feeling — not just synonyms but synesthetic translations. "Lonely" → "empty bench", "fog", "single light", "long shadow", "rain on glass". Claude also controls the layout hierarchy: it picks which result should be the hero (most emotionally resonant) and which are supporting. If you type a second emotion, Claude intentionally creates TENSION with the first — placing conflicting images adjacent to each other.',
+    interactions: ['Type an emotion to generate', 'Drag to reposition images', 'Double-click for hero size', 'Long-press to remove', 'Layer multiple emotions', 'Export mood board'],
+    sketch: drawMoodWallSketch,
+  },
+  {
+    id: 'slice-stack',
+    number: '37',
+    title: 'Slice & Stack',
+    subtitle: 'Slice photos into vertical strips and shuffle them across images',
+    description: 'Search for two or more images. Each one gets sliced into vertical strips — 8, 12, 16, 24 strips, your choice. The strips from all images get pooled together, then you recompose them on a single canvas. Drag strip 3 from image A next to strip 7 from image B next to strip 1 from image C. The strips maintain their original height and color, so you get sharp vertical seams between completely different photographs — a David Hockney joiner meets a paper shredder. An "auto-shuffle" button randomly interleaves strips from all images. A "sort by hue" button rearranges all strips by their dominant color, creating an unexpected gradient from left to right. The result is always surprising: faces split across landscapes, architecture interrupted by food photography, nature bisected by portraiture.',
+    tags: ['Unsplash API', 'Canvas', 'Drag & Drop'],
+    collageTags: ['Hockney Joiner', 'Strip Collage', 'Recombination'],
+    technique: 'Images are sliced by drawing sub-rectangles from the source canvas (drawImage with source cropping). Each strip is an independent draggable element with a fixed width and variable horizontal position on the output canvas. Strips snap to a grid (strip-width intervals) for clean alignment but can be offset by half-widths for staggered effects. The "sort by hue" function computes the average hue of each strip (convert mean pixel to HSL, use H component) and sorts left-to-right by ascending hue. Drop shadows between strips (1px, 30% opacity) create a layered paper-stack effect. Strips can also be vertically offset for a stepped/staircase collage.',
+    aiNote: 'Claude identifies "continuation opportunities" — places where a line, horizon, or shape in one image\'s strip accidentally aligns with a strip from another image. It suggests specific strip pairings: "strip 4 of the mountain and strip 9 of the portrait both have a horizontal line at 60% height — put them together for a seamless impossible landscape." Claude can also auto-compose a "best alignment" arrangement that maximizes visual continuity across mismatched images.',
+    interactions: ['Search multiple images', 'Choose strip count (8–24)', 'Drag strips to recompose', 'Auto-shuffle or sort by hue', 'Offset strips vertically', 'Export strip collage'],
+    sketch: drawSliceStackSketch,
+  },
+  {
+    id: 'color-bleed',
+    number: '38',
+    title: 'Color Bleed',
+    subtitle: 'Photos melt into each other where their colors match',
+    description: 'Place two or more stock photos side by side on the canvas. Now watch: wherever the edges of two images have similar colors, they BLEED into each other. A blue sky in one photo flows seamlessly into the blue ocean of the next. The green of a forest leaks into the green of a traffic light. The effect is automatic and real-time — move an image and the bleed zones update instantly as new color-matched edges find each other. You control the "bleed radius" (how far the merge extends) and the "color tolerance" (how close the colors need to be to trigger a bleed). At maximum tolerance, everything melts together into an impressionist haze. At minimum, only exact color matches merge, creating precise surgical connections between otherwise unrelated photos. The result is a collage that feels like the images are magnetically attracted to each other through color.',
+    tags: ['Unsplash API', 'WebGL Shaders', 'Color Matching'],
+    collageTags: ['Bleed', 'Color Bridge', 'Seamless'],
+    technique: 'The bleed effect uses a custom WebGL fragment shader. For each pixel in the overlap zone between two images, the shader computes CIE Lab color distance between corresponding pixels from each source. If the distance is below the tolerance threshold, the pixel cross-fades between the two sources using a smooth hermite interpolation weighted by color similarity. The bleed radius is implemented as a distance field from the image edges — pixels far from the edge are unaffected, pixels near the edge are candidates for bleeding. GPU-accelerated for real-time performance even with large images.',
+    aiNote: 'Claude analyzes the color composition of each image and predicts which pairings will produce the most interesting bleeds before you even place them. It ranks available photos by "bleed potential" — how much overlapping color range they share. Claude can also suggest positioning: "rotate the sunset 180° and place it below the canyon — the orange bands will connect across the seam perfectly." It generates a preview heatmap showing where bleeds would occur.',
+    interactions: ['Search and place images', 'Drag to reposition for bleed', 'Adjust bleed radius', 'Adjust color tolerance', 'Rotate/flip images', 'Export blended collage'],
+    sketch: drawColorBleedSketch,
+  },
+  {
+    id: 'depth-sandwich',
+    number: '39',
+    title: 'Depth Sandwich',
+    subtitle: 'Stack photos by depth and walk through them like a diorama',
+    description: 'Pick 3–5 stock photos. Claude analyzes each one and generates a depth map — foreground, midground, background. Now the experiment peels each photo into depth layers, like cutting a photograph into pieces at different distances. The foreground subject of one photo gets placed in front of the midground from a totally different photo, with the background from a third. You\'re building a diorama from mismatched photographic layers. Tilt your phone or move your mouse and the layers shift with parallax — the foreground moves fast, background moves slow, creating a 3D depth illusion from flat stock photography. The uncanny effect: a person from one photo stands in a landscape from another, with a sky from a third, all responding to your perspective. It\'s photo collage with Z-depth.',
+    tags: ['Unsplash API', 'Depth Estimation', 'Parallax'],
+    collageTags: ['Diorama', 'Parallax', 'Depth Layers'],
+    technique: 'Depth estimation uses a lightweight ML model (MiDaS or a similar monocular depth estimator) running client-side via TensorFlow.js or ONNX Runtime. The depth map is quantized into 3–5 discrete layers by thresholding. Each layer is extracted using the depth map as an alpha mask, with edge feathering to avoid hard seams. Layers are placed at different CSS transform translateZ values inside a perspective container. Gyro or mouse input drives the container\'s rotateX/rotateY, creating natural parallax. Layers from different images are interleaved by depth value, not by source image — all foregrounds compete for the front plane.',
+    aiNote: 'Claude identifies which depth layers from which images will create the most striking dioramas. It looks for "figure-ground swaps" — a person\'s foreground silhouette from one photo combined with a wildly different environment from another. Claude suggests specific combinations: "the woman from photo 2 as foreground + the underwater reef from photo 4 as midground + the aurora sky from photo 1 as background." It also ensures the lighting direction is roughly consistent across layers for a more convincing composite.',
+    interactions: ['Search and select 3–5 photos', 'Tilt/mouse for parallax', 'Drag layers between depth planes', 'Swap which image supplies which depth', 'Export as parallax video or still'],
+    sketch: drawDepthSandwichSketch,
+  },
+  {
+    id: 'contact-sheet',
+    number: '40',
+    title: 'Contact Sheet',
+    subtitle: 'Turn a search into a massive film contact sheet you can paint over',
+    description: 'Type a search term and we pull 36 images from Unsplash — arranged in a 6×6 grid like a photographer\'s contact sheet. The images are small, thumbnail-sized, with black film borders and frame numbers in the margin. This is your raw material. Now grab a grease pencil (your cursor) and start marking up the contact sheet. Circle the images you love in red. Cross out the ones you hate. Draw arrows connecting images that relate. Scrawl notes in the margins. The grease pencil is chunky and translucent — it feels like a real wax crayon dragging across photo paper. Once you\'ve marked it up, hit "print" and the contact sheet renders with your annotations as a beautiful artifact — part photography curation, part personal expression. It\'s the creative director\'s desk, digitized.',
+    tags: ['Unsplash API', 'Canvas Drawing', 'Grid Layout'],
+    collageTags: ['Contact Sheet', 'Mark-Up', 'Curation'],
+    technique: 'The 6×6 grid is rendered on a canvas with precise film-strip styling: 2px black borders, rounded sprocket holes along the top and bottom margins, frame numbers in a monospace font (Courier). Each thumbnail is desaturated slightly and has a subtle grain overlay to simulate photographic paper. The grease pencil uses a textured brush stamp — a semi-transparent PNG of crayon texture is composited along the stroke path at a density proportional to pressure/speed. The crayon "builds up" on overlapping strokes (additive alpha). Colors available: red, yellow, white, and black. An eraser tool removes crayon strokes without affecting the photos underneath.',
+    aiNote: 'Claude acts as a photo editor\'s assistant. After you mark up the sheet, Claude reads your annotations: circled images are "selects", crossed-out are "rejects", arrows are "pairs". Claude then generates a curated edit — a tighter grid of just the selects, arranged by visual similarity. It also offers written feedback: "you seem drawn to images with warm natural light and human subjects — try searching \'golden hour portrait\' for more like your selects." Claude learns your taste from your marks.',
+    interactions: ['Search to generate 36-image sheet', 'Draw with grease pencil (circle, cross, arrow)', 'Switch crayon colors', 'Erase annotations', 'Print marked-up contact sheet', 'Claude curates selects'],
+    sketch: drawContactSheetSketch,
+  },
+];
+
+// ─── SKETCH DRAWING FUNCTIONS ───
+
+function drawCutTableSketch(ctx, w, h, t) {
+  ctx.clearRect(0, 0, w, h);
+
+  // Wood table texture
+  ctx.fillStyle = OCHRE;
+  ctx.globalAlpha = 0.03;
+  for (let y = 0; y < h; y += 4) {
+    ctx.fillRect(0, y, w, 1.5);
+    ctx.globalAlpha = 0.02 + 0.01 * Math.sin(y * 0.2);
+  }
+
+  // Cutting mat grid
+  ctx.strokeStyle = DUN;
+  ctx.globalAlpha = 0.03;
+  ctx.lineWidth = 0.5;
+  for (let x = 20; x < w - 20; x += 20) {
+    ctx.beginPath(); ctx.moveTo(x, 20); ctx.lineTo(x, h - 20); ctx.stroke();
+  }
+  for (let y = 20; y < h - 20; y += 20) {
+    ctx.beginPath(); ctx.moveTo(20, y); ctx.lineTo(w - 20, y); ctx.stroke();
+  }
+
+  // Photo fragments
+  const fragments = [
+    { x: 0.15, y: 0.2, w: 0.3, h: 0.25, rot: -8, col: '#4A7C59', clip: 'organic' },
+    { x: 0.5, y: 0.15, w: 0.25, h: 0.3, rot: 3, col: '#8B6B4A', clip: 'organic' },
+    { x: 0.1, y: 0.55, w: 0.35, h: 0.2, rot: -3, col: '#5B7FA5', clip: 'organic' },
+    { x: 0.55, y: 0.5, w: 0.3, h: 0.35, rot: 6, col: '#C97B63', clip: 'organic' },
+    { x: 0.35, y: 0.35, w: 0.2, h: 0.2, rot: -12, col: '#8B5E83', clip: 'organic' },
+  ];
+
+  fragments.forEach((f, i) => {
+    ctx.save();
+    const fx = f.x * w + Math.sin(t * 0.2 + i * 2) * 3;
+    const fy = f.y * h + Math.cos(t * 0.15 + i * 1.5) * 2;
+    const fw = f.w * w;
+    const fh = f.h * h;
+
+    ctx.translate(fx + fw/2, fy + fh/2);
+    ctx.rotate(f.rot * Math.PI / 180);
+
+    // Shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.15)';
+    ctx.fillRect(-fw/2 + 3, -fh/2 + 3, fw, fh);
+
+    // Photo fragment with irregular edge
+    ctx.beginPath();
+    ctx.moveTo(-fw/2 + 5, -fh/2);
+    ctx.lineTo(fw/2 - 3, -fh/2 + 2);
+    ctx.lineTo(fw/2, fh/2 - 4);
+    ctx.lineTo(-fw/2 + 2, fh/2);
+    ctx.closePath();
+    ctx.clip();
+
+    ctx.fillStyle = f.col;
+    ctx.globalAlpha = 0.25 + 0.05 * Math.sin(t * 0.3 + i);
+    ctx.fillRect(-fw/2, -fh/2, fw, fh);
+
+    // Fake image content
+    ctx.globalAlpha = 0.12;
+    ctx.fillStyle = DUN;
+    ctx.fillRect(-fw/2 + 5, -fh/2 + 5, fw * 0.6, fh * 0.3);
+
+    ctx.restore();
+  });
+
+  // Cut line
+  ctx.globalAlpha = 0.2;
+  ctx.strokeStyle = BITTER;
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 6]);
+  ctx.beginPath();
+  ctx.moveTo(w * 0.2, h * 0.3);
+  ctx.bezierCurveTo(w * 0.35, h * 0.25, w * 0.5, h * 0.55, w * 0.7, h * 0.4);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.globalAlpha = 1;
+}
+
+function drawExquisiteSketch(ctx, w, h, t) {
+  ctx.clearRect(0, 0, w, h);
+  const bandH = h / 3;
+  const colors = ['#5B7FA5', '#C97B63', '#4A7C59'];
+  const labels = ['TOP', 'MID', 'BTM'];
+
+  colors.forEach((col, i) => {
+    const y = i * bandH;
+    const unfold = Math.min(1, Math.max(0, (Math.sin(t * 0.25) + 1) / 2));
+
+    ctx.fillStyle = col;
+    ctx.globalAlpha = 0.12 + 0.06 * Math.sin(t * 0.4 + i * 2);
+    ctx.fillRect(0, y, w, bandH);
+
+    // Fake image content per band
+    ctx.globalAlpha = 0.08 + 0.04 * Math.sin(t * 0.3 + i);
+    ctx.fillStyle = DUN;
+    const blockW = w * (0.5 + 0.3 * Math.sin(i * 3));
+    const blockH = bandH * 0.5;
+    ctx.fillRect((w - blockW) / 2, y + (bandH - blockH) / 2, blockW, blockH);
+
+    // Fold line
+    if (i < 2) {
+      ctx.strokeStyle = DUN;
+      ctx.globalAlpha = 0.1;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([8, 4]);
+      ctx.beginPath();
+      ctx.moveTo(20, y + bandH);
+      ctx.lineTo(w - 20, y + bandH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Band label
+    ctx.globalAlpha = 0.1;
+    ctx.fillStyle = DUN;
+    ctx.font = '8px DM Sans';
+    ctx.fillText(labels[i], 10, y + 14);
+  });
+
+  // Reveal indicator
+  ctx.globalAlpha = 0.06;
+  ctx.fillStyle = OCHRE;
+  const revealY = h * (0.35 + 0.3 * Math.sin(t * 0.2));
+  ctx.fillRect(0, revealY - 2, w, 4);
+  ctx.globalAlpha = 1;
+}
+
+function drawErasureSketch(ctx, w, h, t) {
+  ctx.clearRect(0, 0, w, h);
+
+  // Bottom layer (landscape-ish)
+  ctx.fillStyle = '#4A7C59';
+  ctx.globalAlpha = 0.12;
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#5B9A6E';
+  ctx.globalAlpha = 0.08;
+  ctx.fillRect(0, h * 0.6, w, h * 0.4);
+  ctx.fillStyle = '#87CEEB';
+  ctx.globalAlpha = 0.06;
+  ctx.fillRect(0, 0, w, h * 0.4);
+
+  // Top layer (portrait-ish) with erase holes
+  ctx.fillStyle = '#8B6B4A';
+  ctx.globalAlpha = 0.18;
+  ctx.fillRect(0, 0, w, h);
+
+  // Erased circles revealing bottom layer
+  ctx.globalCompositeOperation = 'destination-out';
+  const erasePoints = [
+    { x: 0.3, y: 0.4, r: 0.15 },
+    { x: 0.5, y: 0.3, r: 0.12 },
+    { x: 0.45, y: 0.55, r: 0.1 },
+    { x: 0.65, y: 0.45, r: 0.08 },
+    { x: 0.35, y: 0.65, r: 0.09 },
+  ];
+
+  erasePoints.forEach((p, i) => {
+    const px = p.x * w + Math.sin(t * 0.2 + i) * 5;
+    const py = p.y * h + Math.cos(t * 0.15 + i * 2) * 3;
+    const pr = p.r * Math.min(w, h);
+
+    ctx.globalAlpha = 0.5 + 0.3 * Math.sin(t * 0.3 + i);
+    const grad = ctx.createRadialGradient(px, py, 0, px, py, pr);
+    grad.addColorStop(0, 'rgba(0,0,0,1)');
+    grad.addColorStop(0.7, 'rgba(0,0,0,0.5)');
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(px, py, pr, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  ctx.globalCompositeOperation = 'source-over';
+
+  // Eraser cursor indicator
+  ctx.globalAlpha = 0.1;
+  ctx.strokeStyle = DUN;
+  ctx.lineWidth = 1;
+  const cx = w * 0.5 + Math.sin(t * 0.4) * w * 0.15;
+  const cy = h * 0.4 + Math.cos(t * 0.35) * h * 0.1;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+}
+
+function drawMoodWallSketch(ctx, w, h, t) {
+  ctx.clearRect(0, 0, w, h);
+
+  // Cork texture
+  ctx.fillStyle = OCHRE;
+  ctx.globalAlpha = 0.02;
+  for (let i = 0; i < 300; i++) {
+    const dx = (Math.sin(i * 17.3) * 0.5 + 0.5) * w;
+    const dy = (Math.cos(i * 23.7) * 0.5 + 0.5) * h;
+    ctx.fillRect(dx, dy, 2, 2);
+  }
+
+  // Mood board images (varied sizes, slight rotations)
+  const images = [
+    { x: 0.05, y: 0.05, w: 0.4, h: 0.35, rot: -2, col: '#C97B63', hero: true },
+    { x: 0.5, y: 0.08, w: 0.22, h: 0.25, rot: 3, col: '#5B7FA5' },
+    { x: 0.75, y: 0.05, w: 0.2, h: 0.18, rot: -1, col: '#8B5E83' },
+    { x: 0.08, y: 0.45, w: 0.25, h: 0.2, rot: 4, col: '#4A7C59' },
+    { x: 0.35, y: 0.42, w: 0.3, h: 0.25, rot: -3, col: '#D4A76A' },
+    { x: 0.7, y: 0.3, w: 0.25, h: 0.3, rot: 2, col: '#7FA5B5' },
+    { x: 0.1, y: 0.7, w: 0.2, h: 0.22, rot: -5, col: '#A05A3D' },
+    { x: 0.35, y: 0.72, w: 0.18, h: 0.15, rot: 1, col: '#6B8E5A' },
+    { x: 0.6, y: 0.65, w: 0.32, h: 0.28, rot: -2, col: '#8B6B9E' },
+  ];
+
+  images.forEach((img, i) => {
+    ctx.save();
+    const ix = img.x * w;
+    const iy = img.y * h;
+    const iw = img.w * w;
+    const ih = img.h * h;
+
+    ctx.translate(ix + iw/2, iy + ih/2);
+    ctx.rotate((img.rot + Math.sin(t * 0.1 + i) * 0.5) * Math.PI / 180);
+
+    // Shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.1)';
+    ctx.fillRect(-iw/2 + 2, -ih/2 + 2, iw, ih);
+
+    // Photo
+    ctx.fillStyle = img.col;
+    ctx.globalAlpha = img.hero ? 0.25 : 0.15;
+    ctx.fillRect(-iw/2, -ih/2, iw, ih);
+
+    // White border (Polaroid-ish)
+    ctx.strokeStyle = PAPER;
+    ctx.globalAlpha = 0.06;
+    ctx.lineWidth = img.hero ? 4 : 2;
+    ctx.strokeRect(-iw/2, -ih/2, iw, ih);
+
+    // Pushpin
+    ctx.globalAlpha = 0.2;
+    ctx.fillStyle = BITTER;
+    ctx.beginPath();
+    ctx.arc(0, -ih/2 + 6, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  });
+  ctx.globalAlpha = 1;
+}
+
+function drawSliceStackSketch(ctx, w, h, t) {
+  ctx.clearRect(0, 0, w, h);
+  const strips = 16;
+  const stripW = w / strips;
+  const colors = ['#5B7FA5', '#C97B63', '#4A7C59', '#8B5E83'];
+
+  for (let i = 0; i < strips; i++) {
+    const sourceImg = Math.floor(Math.sin(i * 2.7 + t * 0.1) * 2 + 2) % colors.length;
+    const x = i * stripW;
+    const vOffset = Math.sin(i * 0.5 + t * 0.3) * 8;
+
+    // Strip background
+    ctx.fillStyle = colors[sourceImg];
+    ctx.globalAlpha = 0.15 + 0.08 * Math.sin(t * 0.4 + i * 0.7);
+    ctx.fillRect(x, vOffset, stripW - 1, h);
+
+    // Fake content within strip
+    ctx.globalAlpha = 0.08;
+    ctx.fillStyle = DUN;
+    const blockY = h * (0.2 + 0.3 * Math.sin(i * 1.3 + sourceImg));
+    const blockH = h * (0.15 + 0.1 * Math.cos(i * 0.8));
+    ctx.fillRect(x + 2, blockY + vOffset, stripW - 5, blockH);
+
+    // Strip edge shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.08)';
+    ctx.fillRect(x + stripW - 2, vOffset, 2, h);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawColorBleedSketch(ctx, w, h, t) {
+  ctx.clearRect(0, 0, w, h);
+
+  // Two "photos" side by side
+  const midX = w * 0.5 + Math.sin(t * 0.3) * 20;
+
+  // Left image (blue/cool)
+  ctx.fillStyle = '#3D6B8E';
+  ctx.globalAlpha = 0.15;
+  ctx.fillRect(0, 0, midX, h);
+
+  // Right image (warm/orange)
+  ctx.fillStyle = '#C97B4A';
+  ctx.globalAlpha = 0.15;
+  ctx.fillRect(midX, 0, w - midX, h);
+
+  // Bleed zone at the seam
+  const bleedW = 60 + 20 * Math.sin(t * 0.4);
+  for (let y = 0; y < h; y += 3) {
+    const bleedAmount = Math.sin(y * 0.05 + t * 0.5) * bleedW * 0.5;
+    const matchStrength = 0.5 + 0.5 * Math.sin(y * 0.08 + t * 0.3);
+
+    // Cool bleeding right
+    ctx.fillStyle = '#3D6B8E';
+    ctx.globalAlpha = 0.1 * matchStrength;
+    ctx.fillRect(midX, y, Math.max(0, bleedAmount), 3);
+
+    // Warm bleeding left
+    ctx.fillStyle = '#C97B4A';
+    ctx.globalAlpha = 0.1 * matchStrength;
+    ctx.fillRect(midX - Math.max(0, bleedAmount), y, Math.max(0, bleedAmount), 3);
+  }
+
+  // Content blobs
+  ctx.globalAlpha = 0.08;
+  ctx.fillStyle = '#5B9AC0';
+  ctx.beginPath();
+  ctx.arc(w * 0.25, h * 0.4, 40, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#E8A060';
+  ctx.beginPath();
+  ctx.arc(w * 0.75, h * 0.5, 45, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Seam line
+  ctx.strokeStyle = DUN;
+  ctx.globalAlpha = 0.05;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(midX, 0);
+  ctx.lineTo(midX, h);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+}
+
+function drawDepthSandwichSketch(ctx, w, h, t) {
+  ctx.clearRect(0, 0, w, h);
+  const parallaxX = Math.sin(t * 0.3) * 10;
+  const parallaxY = Math.cos(t * 0.25) * 6;
+
+  // Background layer (sky)
+  ctx.fillStyle = '#4A6B8E';
+  ctx.globalAlpha = 0.08;
+  ctx.fillRect(0 + parallaxX * 0.2, 0 + parallaxY * 0.2, w, h);
+  // Clouds
+  ctx.fillStyle = '#7BA5C8';
+  ctx.globalAlpha = 0.05;
+  ctx.beginPath();
+  ctx.ellipse(w * 0.3 + parallaxX * 0.3, h * 0.2 + parallaxY * 0.3, 60, 20, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(w * 0.7 + parallaxX * 0.3, h * 0.15 + parallaxY * 0.3, 45, 15, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Midground layer (landscape from different photo)
+  ctx.fillStyle = '#5A8A5E';
+  ctx.globalAlpha = 0.1;
+  ctx.beginPath();
+  ctx.moveTo(0, h * 0.5 + parallaxY * 0.6);
+  ctx.bezierCurveTo(w * 0.25, h * 0.35 + parallaxY * 0.6, w * 0.6, h * 0.45 + parallaxY * 0.6, w, h * 0.4 + parallaxY * 0.6);
+  ctx.lineTo(w, h);
+  ctx.lineTo(0, h);
+  ctx.fill();
+
+  // Foreground layer (person silhouette from another photo)
+  ctx.fillStyle = '#2B2B3D';
+  ctx.globalAlpha = 0.15;
+  const fgX = w * 0.4 + parallaxX * 1.2;
+  const fgY = h * 0.25 + parallaxY * 1.2;
+  // Simple figure silhouette
+  ctx.beginPath();
+  ctx.ellipse(fgX, fgY, 15, 18, 0, 0, Math.PI * 2); // head
+  ctx.fill();
+  ctx.fillRect(fgX - 18, fgY + 18, 36, 55); // torso
+  ctx.fillRect(fgX - 12, fgY + 73, 10, 45); // left leg
+  ctx.fillRect(fgX + 2, fgY + 73, 10, 45); // right leg
+
+  // Depth layer labels
+  ctx.globalAlpha = 0.08;
+  ctx.fillStyle = DUN;
+  ctx.font = '8px DM Sans';
+  ctx.fillText('BG', 8, h * 0.12);
+  ctx.fillText('MID', 8, h * 0.5);
+  ctx.fillText('FG', 8, h * 0.8);
+
+  // Parallax indicator
+  ctx.globalAlpha = 0.04;
+  ctx.strokeStyle = DUN;
+  ctx.lineWidth = 0.5;
+  ctx.beginPath();
+  ctx.moveTo(w/2, 0); ctx.lineTo(w/2 + parallaxX, h);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+}
+
+function drawContactSheetSketch(ctx, w, h, t) {
+  ctx.clearRect(0, 0, w, h);
+  const cols = 6;
+  const rows = 6;
+  const margin = 12;
+  const cellW = (w - margin * 2) / cols;
+  const cellH = (h - margin * 2) / rows;
+  const gap = 3;
+  const thumbColors = [
+    '#5B7FA5','#C97B63','#4A7C59','#8B5E83','#D4A76A','#7FA5B5',
+    '#A05A3D','#6B8E5A','#8B6B9E','#5B9AC0','#C88E63','#4A8C6E',
+    '#9B5E7A','#B4A67A','#6FA5A5','#A0523D','#5B7E5A','#9B6B8E',
+    '#5B8FA5','#C96B53','#5A7C59','#7B5E83','#C4A76A','#6FA5B5',
+    '#B05A3D','#5B8E5A','#7B6B9E','#6B9AC0','#D88E63','#3A8C6E',
+    '#8B5E7A','#A4A67A','#5FA5A5','#905A3D','#4B8E5A','#8B6B7E',
+  ];
+
+  // Film border
+  ctx.fillStyle = INK;
+  ctx.globalAlpha = 0.15;
+  ctx.fillRect(0, 0, w, h);
+
+  for (let gx = 0; gx < cols; gx++) {
+    for (let gy = 0; gy < rows; gy++) {
+      const x = margin + gx * cellW + gap;
+      const y = margin + gy * cellH + gap;
+      const tw = cellW - gap * 2;
+      const th = cellH - gap * 2;
+      const ci = gx + gy * cols;
+
+      // Thumbnail
+      ctx.fillStyle = thumbColors[ci];
+      ctx.globalAlpha = 0.12 + 0.03 * Math.sin(t * 0.3 + ci * 0.5);
+      ctx.fillRect(x, y, tw, th);
+
+      // Frame number
+      ctx.globalAlpha = 0.08;
+      ctx.fillStyle = DUN;
+      ctx.font = '5px monospace';
+      ctx.fillText(`${ci + 1}`, x + 2, y + th + gap - 1);
+    }
+  }
+
+  // Grease pencil marks
+  // Circle around a few
+  ctx.strokeStyle = BITTER;
+  ctx.lineWidth = 2;
+  ctx.globalAlpha = 0.25 + 0.05 * Math.sin(t * 0.5);
+  const circled = [[1,1],[3,2],[4,4]];
+  circled.forEach(([gx, gy]) => {
+    const cx = margin + gx * cellW + cellW/2;
+    const cy = margin + gy * cellH + cellH/2;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, cellW/2 - 2, cellH/2 - 2, 0.1, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+
+  // X over rejected
+  ctx.strokeStyle = DUN;
+  ctx.globalAlpha = 0.12;
+  ctx.lineWidth = 1.5;
+  const rejected = [[0,3],[5,1]];
+  rejected.forEach(([gx, gy]) => {
+    const x = margin + gx * cellW + gap;
+    const y = margin + gy * cellH + gap;
+    const tw = cellW - gap * 2;
+    const th = cellH - gap * 2;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + tw, y + th); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + tw, y); ctx.lineTo(x, y + th); ctx.stroke();
+  });
+
+  // Arrow between two
+  ctx.strokeStyle = OCHRE;
+  ctx.globalAlpha = 0.15;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  const ax1 = margin + 2 * cellW + cellW/2;
+  const ay1 = margin + 1 * cellH + cellH;
+  const ax2 = margin + 3 * cellW + cellW/2;
+  const ay2 = margin + 2 * cellH;
+  ctx.moveTo(ax1, ay1);
+  ctx.lineTo(ax2, ay2);
+  ctx.stroke();
+  // Arrowhead
+  ctx.beginPath();
+  ctx.moveTo(ax2, ay2);
+  ctx.lineTo(ax2 - 5, ay2 + 5);
+  ctx.moveTo(ax2, ay2);
+  ctx.lineTo(ax2 + 5, ay2 + 5);
+  ctx.stroke();
+
+  ctx.globalAlpha = 1;
+}
+
+// ─── CARD RENDERING ───
+
+function renderCard(idea, index) {
+  const card = document.createElement('div');
+  card.className = 'idea-card';
+  card.id = `card-${idea.id}`;
+  card.innerHTML = `
+    <div class="idea-content">
+      <div>
+        <div class="idea-meta">
+          <span class="idea-number">Idea ${idea.number}</span>
+          <div class="idea-tags">
+            ${idea.tags.map(t => `<span class="idea-tag">${t}</span>`).join('')}
+            ${idea.collageTags.map(t => `<span class="idea-tag collage">${t}</span>`).join('')}
+          </div>
+        </div>
+        <h2 class="idea-title">${idea.title}</h2>
+        <p class="idea-subtitle">${idea.subtitle}</p>
+        <p class="idea-description">${idea.description}</p>
+        <div class="idea-technique">
+          <div class="idea-technique-label">Collage Technique</div>
+          <p>${idea.technique}</p>
+        </div>
+        <div class="idea-ai-note">
+          <div class="idea-ai-note-label">AI Role</div>
+          <p>${idea.aiNote}</p>
+        </div>
+        <div class="idea-interactions">
+          <div class="idea-interactions-label">Interactions</div>
+          <div class="idea-interaction-list">
+            ${idea.interactions.map(i => `<span class="interaction-chip">${i}</span>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="idea-actions">
+        <button class="btn btn-approve" onclick="approveIdea('${idea.id}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          Approve
+        </button>
+        <button class="btn btn-pass" onclick="passIdea('${idea.id}')">Pass</button>
+        <button class="btn btn-undo" onclick="undoIdea('${idea.id}')">Undo</button>
+        <span class="approved-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          Approved
+        </span>
+      </div>
+    </div>
+    <div class="idea-sketch">
+      <canvas class="sketch-canvas" id="sketch-${idea.id}"></canvas>
+    </div>
+  `;
+  return card;
+}
+
+function initSketches() {
+  IDEAS.forEach(idea => {
+    const canvas = document.getElementById(`sketch-${idea.id}`);
+    if (!canvas) return;
+    const parent = canvas.parentElement;
+    const resize = () => {
+      canvas.width = parent.offsetWidth * devicePixelRatio;
+      canvas.height = parent.offsetHeight * devicePixelRatio;
+      canvas.style.width = parent.offsetWidth + 'px';
+      canvas.style.height = parent.offsetHeight + 'px';
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    const ctx = canvas.getContext('2d');
+    let startTime = performance.now();
+
+    function animate() {
+      const elapsed = (performance.now() - startTime) / 1000;
+      ctx.save();
+      ctx.scale(devicePixelRatio, devicePixelRatio);
+      idea.sketch(ctx, parent.offsetWidth, parent.offsetHeight, elapsed);
+      ctx.restore();
+      requestAnimationFrame(animate);
+    }
+    animate();
+  });
+}
+
+// ─── STATE ───
+
+const approvedSet = new Set();
+
+function approveIdea(id) {
+  approvedSet.add(id);
+  document.getElementById(`card-${id}`).classList.add('approved');
+  document.getElementById(`card-${id}`).classList.remove('passed');
+  updateCount();
+}
+
+function passIdea(id) {
+  approvedSet.delete(id);
+  document.getElementById(`card-${id}`).classList.add('passed');
+  document.getElementById(`card-${id}`).classList.remove('approved');
+  updateCount();
+}
+
+function undoIdea(id) {
+  approvedSet.delete(id);
+  const card = document.getElementById(`card-${id}`);
+  card.classList.remove('approved', 'passed');
+  updateCount();
+}
+
+function updateCount() {
+  const n = approvedSet.size;
+  document.getElementById('approvedNum').textContent = n;
+  const countEl = document.getElementById('approvedCount');
+  const copyBtn = document.getElementById('copyAllBtn');
+  countEl.classList.toggle('has-items', n > 0);
+  copyBtn.classList.toggle('visible', n > 0);
+  copyBtn.classList.remove('copied');
+  copyBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copy All to Clipboard`;
+}
+
+function copyApproved() {
+  const lines = [];
+  IDEAS.filter(i => approvedSet.has(i.id)).forEach(idea => {
+    lines.push(`### Idea ${idea.number}: ${idea.title}`);
+    lines.push(`**${idea.subtitle}**\n`);
+    lines.push(idea.description + '\n');
+    lines.push(`**Collage Technique:** ${idea.technique}\n`);
+    lines.push(`**AI Role:** ${idea.aiNote}\n`);
+    lines.push(`**Interactions:** ${idea.interactions.join(' · ')}\n`);
+    lines.push(`**Tags:** ${[...idea.tags, ...idea.collageTags].join(', ')}\n`);
+    lines.push('---\n');
+  });
+  navigator.clipboard.writeText(lines.join('\n')).then(() => {
+    const btn = document.getElementById('copyAllBtn');
+    btn.classList.add('copied');
+    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
+  });
+}
+
+// ─── INIT ───
+
+const grid = document.getElementById('ideasGrid');
+IDEAS.forEach((idea, i) => grid.appendChild(renderCard(idea, i)));
+initSketches();
+</script>
+</body>
+</html>

@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mobile-First Interaction Playbook — Juanemo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,300;1,9..40,400&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+/* ========================================
+   TOKENS
+   ======================================== */
+:root {
+  --gunmetal: #2B3035;
+  --gunmetal-deep: #1a1e22;
+  --bone: #E8DED1;
+  --bone-muted: rgba(232,222,209,0.5);
+  --bone-faint: rgba(232,222,209,0.15);
+  --dun: #D6C5AB;
+  --dun-muted: rgba(214,197,171,0.4);
+  --bittersweet: #F07167;
+  --bittersweet-glow: rgba(240,113,103,0.25);
+  --bittersweet-deep: #c4534b;
+  --teal: #5fa8a0;
+  --teal-muted: rgba(95,168,160,0.3);
+  --lavender: #9B8EC4;
+  --lavender-muted: rgba(155,142,196,0.25);
+  --gold: #D4A843;
+  --gold-muted: rgba(212,168,67,0.25);
+}
+
+/* ========================================
+   RESET & BASE
+   ======================================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--dun-muted) transparent;
+}
+
+body {
+  background: var(--gunmetal-deep);
+  color: var(--bone);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  font-size: 17px;
+  line-height: 1.7;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--bittersweet);
+  color: var(--gunmetal-deep);
+}
+
+/* ========================================
+   GRAIN OVERLAY
+   ======================================== */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 256px;
+}
+
+/* ========================================
+   SCROLL REVEAL
+   ======================================== */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+/* ========================================
+   LAYOUT
+   ======================================== */
+.container {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+section {
+  padding: 120px 0;
+  position: relative;
+}
+
+section + section {
+  border-top: 1px solid var(--bone-faint);
+}
+
+/* ========================================
+   TYPOGRAPHY
+   ======================================== */
+h1, h2, h3, .display {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.section-label {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--bittersweet);
+  margin-bottom: 24px;
+  display: block;
+}
+
+.section-label::before {
+  content: '';
+  display: inline-block;
+  width: 24px;
+  height: 1px;
+  background: var(--bittersweet);
+  margin-right: 12px;
+  vertical-align: middle;
+}
+
+h2 {
+  font-size: clamp(36px, 5vw, 56px);
+  color: var(--bone);
+  margin-bottom: 32px;
+  max-width: 700px;
+}
+
+h3 {
+  font-size: clamp(22px, 3vw, 30px);
+  color: var(--dun);
+  margin-bottom: 16px;
+}
+
+p {
+  max-width: 640px;
+  margin-bottom: 20px;
+  color: var(--bone-muted);
+}
+
+p strong, p em.highlight {
+  color: var(--bone);
+  font-weight: 400;
+  font-style: normal;
+}
+
+.lead {
+  font-size: 20px;
+  line-height: 1.65;
+  color: var(--dun);
+  max-width: 640px;
+}
+
+.callout {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: clamp(24px, 3.5vw, 38px);
+  line-height: 1.4;
+  color: var(--bone);
+  max-width: 600px;
+  margin: 60px 0;
+  padding-left: 32px;
+  border-left: 2px solid var(--bittersweet);
+}
+
+/* ========================================
+   HERO
+   ======================================== */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 80px 0;
+  position: relative;
+  overflow: hidden;
+  border-top: none;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -200px;
+  right: -200px;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, var(--bittersweet-glow) 0%, transparent 65%);
+  animation: heroGlow 8s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes heroGlow {
+  0% { transform: translate(0, 0) scale(1); opacity: 0.4; }
+  100% { transform: translate(-80px, 80px) scale(1.2); opacity: 0.7; }
+}
+
+.hero-eyebrow {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--bittersweet);
+  margin-bottom: 32px;
+}
+
+.hero h1 {
+  font-size: clamp(44px, 7vw, 88px);
+  color: var(--bone);
+  margin-bottom: 40px;
+  max-width: 800px;
+}
+
+.hero h1 em {
+  font-style: italic;
+  color: var(--bittersweet);
+}
+
+.hero .lead {
+  margin-bottom: 64px;
+}
+
+.hero-meta {
+  display: flex;
+  gap: 48px;
+  flex-wrap: wrap;
+}
+
+.hero-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hero-meta-label {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--dun-muted);
+}
+
+.hero-meta-value {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  color: var(--bone);
+}
+
+/* ========================================
+   TABLE OF CONTENTS
+   ======================================== */
+.toc {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1px;
+  background: var(--bone-faint);
+  border: 1px solid var(--bone-faint);
+  margin: 80px 0 0;
+}
+
+.toc a {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 28px 24px;
+  background: var(--gunmetal-deep);
+  text-decoration: none;
+  transition: background 0.3s, transform 0.15s;
+}
+
+.toc a:hover {
+  background: var(--gunmetal);
+}
+
+.toc-num {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  color: var(--bittersweet);
+}
+
+.toc-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px;
+  color: var(--bone);
+  line-height: 1.3;
+}
+
+/* ========================================
+   PRINCIPLE CARDS
+   ======================================== */
+.principles-grid {
+  display: grid;
+  gap: 2px;
+  margin-top: 48px;
+}
+
+.principle-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  background: var(--gunmetal);
+  overflow: hidden;
+  transition: transform 0.3s;
+}
+
+.principle-card:hover {
+  transform: translateX(4px);
+}
+
+.principle-left {
+  padding: 40px 36px;
+  border-right: 1px solid var(--bone-faint);
+}
+
+.principle-right {
+  padding: 40px 36px;
+  background: rgba(255,255,255,0.015);
+}
+
+.principle-num {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--bittersweet);
+  margin-bottom: 12px;
+}
+
+.principle-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  color: var(--bone);
+  margin-bottom: 12px;
+}
+
+.principle-flash {
+  font-size: 14px;
+  color: var(--bone-muted);
+  line-height: 1.6;
+}
+
+.principle-flash .pioneer {
+  color: var(--dun);
+  font-weight: 400;
+}
+
+.principle-arrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bittersweet);
+  margin-bottom: 16px;
+  font-weight: 500;
+}
+
+.principle-arrow svg {
+  width: 24px;
+  height: 12px;
+  stroke: var(--bittersweet);
+  fill: none;
+  stroke-width: 1.5;
+}
+
+.principle-mobile {
+  font-size: 15px;
+  color: var(--bone);
+  line-height: 1.65;
+  max-width: none;
+}
+
+@media (max-width: 700px) {
+  .principle-card {
+    grid-template-columns: 1fr;
+  }
+  .principle-left {
+    border-right: none;
+    border-bottom: 1px solid var(--bone-faint);
+  }
+}
+
+/* ========================================
+   API CARDS
+   ======================================== */
+.api-tier {
+  margin-top: 64px;
+}
+
+.tier-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.tier-badge {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+
+.tier-badge.tier-1 { background: var(--bittersweet); color: var(--gunmetal-deep); }
+.tier-badge.tier-2 { background: var(--teal); color: var(--gunmetal-deep); }
+.tier-badge.tier-3 { background: var(--dun-muted); color: var(--bone); border: 1px solid var(--dun-muted); }
+
+.tier-subtitle {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--bone-muted);
+  font-weight: 300;
+}
+
+.api-cards {
+  display: grid;
+  gap: 16px;
+}
+
+.api-card {
+  background: var(--gunmetal);
+  border: 1px solid var(--bone-faint);
+  padding: 0;
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+
+.api-card:hover {
+  border-color: var(--dun-muted);
+}
+
+.api-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 32px;
+  border-bottom: 1px solid var(--bone-faint);
+  cursor: pointer;
+  user-select: none;
+}
+
+.api-card-header:hover .api-name {
+  color: var(--bittersweet);
+}
+
+.api-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  color: var(--bone);
+  transition: color 0.2s;
+}
+
+.api-what {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  color: var(--bone-muted);
+  max-width: 400px;
+  text-align: right;
+  line-height: 1.5;
+}
+
+.api-card-body {
+  padding: 28px 32px;
+  display: grid;
+  gap: 24px;
+}
+
+.api-support {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.support-tag {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  padding: 3px 10px;
+  border-radius: 2px;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.support-tag.yes { background: rgba(95,168,160,0.15); color: var(--teal); }
+.support-tag.partial { background: var(--gold-muted); color: var(--gold); }
+.support-tag.no { background: rgba(240,113,103,0.1); color: var(--bittersweet); }
+
+.api-status {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  padding: 3px 10px;
+  border-radius: 2px;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.api-status.used { background: rgba(95,168,160,0.15); color: var(--teal); }
+.api-status.unused { background: var(--gold-muted); color: var(--gold); }
+
+.api-ideas {
+  display: grid;
+  gap: 12px;
+}
+
+.api-idea {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px;
+  align-items: start;
+  padding: 16px 20px;
+  background: rgba(255,255,255,0.02);
+  border-left: 2px solid var(--bone-faint);
+  transition: border-color 0.2s;
+}
+
+.api-idea:hover {
+  border-color: var(--bittersweet);
+}
+
+.idea-icon {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.idea-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.idea-name {
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--bone);
+  letter-spacing: 0.01em;
+}
+
+.idea-desc {
+  font-size: 14px;
+  color: var(--bone-muted);
+  line-height: 1.6;
+}
+
+/* ========================================
+   PATTERN CARDS
+   ======================================== */
+.patterns-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  margin-top: 48px;
+}
+
+.pattern-card {
+  background: var(--gunmetal);
+  border: 1px solid var(--bone-faint);
+  padding: 32px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: border-color 0.3s, transform 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.pattern-card:hover {
+  border-color: var(--dun-muted);
+  transform: translateY(-2px);
+}
+
+.pattern-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--bittersweet);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pattern-card:hover::before {
+  transform: scaleX(1);
+}
+
+.pattern-id {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: var(--bittersweet);
+}
+
+.pattern-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  color: var(--bone);
+  line-height: 1.3;
+}
+
+.pattern-desc {
+  font-size: 14px;
+  color: var(--bone-muted);
+  line-height: 1.65;
+  flex: 1;
+}
+
+.pattern-impl {
+  font-family: 'DM Sans', monospace;
+  font-size: 12px;
+  color: var(--dun-muted);
+  padding: 12px 16px;
+  background: rgba(0,0,0,0.2);
+  border-radius: 2px;
+  line-height: 1.6;
+  border: 1px solid rgba(255,255,255,0.04);
+}
+
+.pattern-fallback {
+  font-size: 12px;
+  color: var(--bone-muted);
+  font-style: italic;
+}
+
+.pattern-fallback strong {
+  color: var(--dun);
+  font-weight: 400;
+  font-style: normal;
+}
+
+/* ========================================
+   EXPERIMENT RECS
+   ======================================== */
+.exp-section {
+  margin-top: 64px;
+}
+
+.exp-header {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.exp-tag {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 4px 10px;
+  border-radius: 2px;
+  background: var(--bittersweet);
+  color: var(--gunmetal-deep);
+  white-space: nowrap;
+}
+
+.exp-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  color: var(--bone);
+}
+
+.exp-status {
+  font-size: 14px;
+  color: var(--bone-muted);
+  margin-bottom: 32px;
+}
+
+.rec-list {
+  display: grid;
+  gap: 12px;
+}
+
+.rec-item {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 20px;
+  padding: 20px 24px;
+  background: var(--gunmetal);
+  border: 1px solid var(--bone-faint);
+  transition: border-color 0.2s;
+}
+
+.rec-item:hover {
+  border-color: var(--dun-muted);
+}
+
+.rec-section {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dun);
+  padding-top: 2px;
+}
+
+.rec-section .section-letter {
+  display: block;
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--bone);
+  margin-bottom: 4px;
+}
+
+.rec-text {
+  font-size: 15px;
+  color: var(--bone-muted);
+  line-height: 1.65;
+}
+
+.rec-text .pattern-ref {
+  color: var(--bittersweet);
+  font-weight: 400;
+}
+
+.rec-text .rec-highlight {
+  color: var(--bone);
+}
+
+@media (max-width: 600px) {
+  .rec-item {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+/* ========================================
+   CHECKLIST
+   ======================================== */
+.checklist-group {
+  margin-top: 40px;
+}
+
+.checklist-group-title {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.checklist-group-title .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dot.required { background: var(--bittersweet); }
+.dot.recommended { background: var(--teal); }
+.dot.future { background: var(--dun-muted); }
+
+.checklist {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.checklist li {
+  display: flex;
+  align-items: start;
+  gap: 16px;
+  padding: 14px 20px;
+  background: var(--gunmetal);
+  border: 1px solid var(--bone-faint);
+  font-size: 14px;
+  color: var(--bone-muted);
+  line-height: 1.5;
+  transition: border-color 0.2s;
+}
+
+.checklist li:hover {
+  border-color: var(--dun-muted);
+}
+
+.check-box {
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--dun-muted);
+  border-radius: 2px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  transition: border-color 0.2s, background 0.2s;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.check-box.checked {
+  border-color: var(--bittersweet);
+  background: var(--bittersweet);
+}
+
+.check-box.checked::after {
+  content: '✓';
+  font-size: 11px;
+  color: var(--gunmetal-deep);
+  font-weight: 700;
+}
+
+.checklist li .check-label strong {
+  color: var(--bone);
+  font-weight: 500;
+}
+
+/* ========================================
+   PHILOSOPHY (CLOSING)
+   ======================================== */
+.philosophy {
+  text-align: center;
+  padding: 160px 0;
+}
+
+.philosophy .callout {
+  border-left: none;
+  padding-left: 0;
+  margin: 0 auto 48px;
+  text-align: center;
+  max-width: 650px;
+}
+
+.philosophy-closing {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  color: var(--bone-muted);
+  max-width: 500px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+.philosophy-closing em {
+  color: var(--bittersweet);
+  font-style: normal;
+  font-weight: 400;
+}
+
+.big-type {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(48px, 8vw, 120px);
+  line-height: 1.05;
+  color: var(--bone);
+  margin-bottom: 48px;
+  letter-spacing: -0.02em;
+}
+
+.big-type .hand {
+  color: var(--bittersweet);
+  font-style: italic;
+}
+
+/* ========================================
+   PHONE DIAGRAMS
+   ======================================== */
+.phone-diagram {
+  width: 100%;
+  max-width: 320px;
+  margin: 48px auto;
+}
+
+.phone-svg {
+  width: 100%;
+  height: auto;
+}
+
+/* ========================================
+   DIVIDER
+   ======================================== */
+.section-divider {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin: 60px 0;
+}
+
+.section-divider::before,
+.section-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--bone-faint);
+}
+
+.section-divider span {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--dun-muted);
+  white-space: nowrap;
+}
+
+/* ========================================
+   HAPTIC VIS
+   ======================================== */
+.haptic-patterns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.haptic-pattern {
+  background: var(--gunmetal);
+  border: 1px solid var(--bone-faint);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.haptic-label {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: var(--dun);
+}
+
+.haptic-vis {
+  display: flex;
+  align-items: end;
+  gap: 2px;
+  height: 32px;
+}
+
+.haptic-bar {
+  background: var(--bittersweet);
+  border-radius: 1px;
+  min-width: 3px;
+  animation: hapticPulse 2s ease-in-out infinite;
+}
+
+.haptic-gap {
+  background: transparent;
+  min-width: 2px;
+  height: 100%;
+}
+
+@keyframes hapticPulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+.haptic-code {
+  font-family: 'DM Sans', monospace;
+  font-size: 11px;
+  color: var(--bone-muted);
+}
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+@media (max-width: 600px) {
+  .container { padding: 0 20px; }
+  section { padding: 80px 0; }
+  .hero { padding: 60px 0; }
+  .hero-meta { gap: 32px; }
+  .patterns-grid { grid-template-columns: 1fr; }
+  .toc { grid-template-columns: 1fr 1fr; }
+  .api-card-header { flex-direction: column; align-items: start; gap: 8px; }
+  .api-what { text-align: left; max-width: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================
+     HERO
+     ============================================ -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-eyebrow reveal">Juanemo — Reference Document</div>
+    <h1 class="reveal reveal-delay-1">Mobile-First<br>Interaction <em>Playbook</em></h1>
+    <p class="lead reveal reveal-delay-2">The Flash-era pioneers built their work for mouse-and-keyboard. We have everything they had plus a device that lives in your hand, knows which way it's pointing, can vibrate, hear your voice, measure light, and feel how hard you're pressing. <strong style="color:var(--bittersweet)">This is the advantage.</strong></p>
+
+    <div class="hero-meta reveal reveal-delay-3">
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">APIs Cataloged</span>
+        <span class="hero-meta-value">14</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">Interaction Patterns</span>
+        <span class="hero-meta-value">10</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">Experiments Covered</span>
+        <span class="hero-meta-value">3</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">Philosophy</span>
+        <span class="hero-meta-value">Hand First</span>
+      </div>
+    </div>
+
+    <nav class="toc reveal reveal-delay-4">
+      <a href="#flash"><span class="toc-num">01</span><span class="toc-title">What Flash Got Right</span></a>
+      <a href="#apis"><span class="toc-num">02</span><span class="toc-title">Mobile API Inventory</span></a>
+      <a href="#patterns"><span class="toc-num">03</span><span class="toc-title">Interaction Patterns</span></a>
+      <a href="#experiments"><span class="toc-num">04</span><span class="toc-title">Experiment Recommendations</span></a>
+      <a href="#checklist"><span class="toc-num">05</span><span class="toc-title">Builder Checklist</span></a>
+      <a href="#philosophy"><span class="toc-num">06</span><span class="toc-title">The Philosophy</span></a>
+    </nav>
+  </div>
+</section>
+
+<!-- ============================================
+     PART 1: FLASH PRINCIPLES
+     ============================================ -->
+<section id="flash">
+  <div class="container">
+    <span class="section-label reveal">Part One</span>
+    <h2 class="reveal">What Flash Got Right<br><span style="color:var(--dun); font-style:italic;">(And How It Translates)</span></h2>
+    <p class="lead reveal">Five principles that made the Flash web feel alive — and what they become when the screen lives in your hand.</p>
+
+    <div class="principles-grid">
+
+      <div class="principle-card reveal">
+        <div class="principle-left">
+          <div class="principle-num">Principle 01</div>
+          <div class="principle-name">Naturalism</div>
+          <p class="principle-flash"><span class="pioneer">Yugo Nakamura's</span> wind and water simulations reacted to the cursor with organic physics. The screen felt like a living surface.</p>
+        </div>
+        <div class="principle-right">
+          <div class="principle-arrow"><svg viewBox="0 0 24 12"><path d="M0 6h20M16 1l5 5-5 5"/></svg> Mobile Translation</div>
+          <p class="principle-mobile">Device tilt <strong style="color:var(--bittersweet)">IS</strong> wind. Gravity <strong style="color:var(--bittersweet)">IS</strong> real. The phone's physical orientation drives the simulation — no metaphor needed.</p>
+        </div>
+      </div>
+
+      <div class="principle-card reveal reveal-delay-1">
+        <div class="principle-left">
+          <div class="principle-num">Principle 02</div>
+          <div class="principle-name">Progressive Revelation</div>
+          <p class="principle-flash"><span class="pioneer">hi-res.net's</span> sites unfolded over time. You discovered new layers by exploring. Nothing was given — everything was earned.</p>
+        </div>
+        <div class="principle-right">
+          <div class="principle-arrow"><svg viewBox="0 0 24 12"><path d="M0 6h20M16 1l5 5-5 5"/></svg> Mobile Translation</div>
+          <p class="principle-mobile">Gesture discovery — pinch to reveal a hidden layer, shake to reset, rotate the phone to unlock a new view. <strong style="color:var(--bittersweet)">Reward physical curiosity.</strong></p>
+        </div>
+      </div>
+
+      <div class="principle-card reveal reveal-delay-2">
+        <div class="principle-left">
+          <div class="principle-num">Principle 03</div>
+          <div class="principle-name">Sound as Material</div>
+          <p class="principle-flash"><span class="pioneer">Joshua Davis's Praystation</span> used generative audio as a core design material, not decoration. Sound wasn't added — it was structural.</p>
+        </div>
+        <div class="principle-right">
+          <div class="principle-arrow"><svg viewBox="0 0 24 12"><path d="M0 6h20M16 1l5 5-5 5"/></svg> Mobile Translation</div>
+          <p class="principle-mobile">Spatial audio via Web Audio API — sound pans as you tilt. Haptic feedback synced to audio events. <strong style="color:var(--bittersweet)">The phone becomes an instrument.</strong></p>
+        </div>
+      </div>
+
+      <div class="principle-card reveal reveal-delay-3">
+        <div class="principle-left">
+          <div class="principle-num">Principle 04</div>
+          <div class="principle-name">Surprise &amp; Delight</div>
+          <p class="principle-flash"><span class="pioneer">2Advanced's</span> cinematic transitions and unexpected animation responses. Every click was a small revelation.</p>
+        </div>
+        <div class="principle-right">
+          <div class="principle-arrow"><svg viewBox="0 0 24 12"><path d="M0 6h20M16 1l5 5-5 5"/></svg> Mobile Translation</div>
+          <p class="principle-mobile">Haptic pulses on collisions. Screen flash synced to chord changes. Vibration patterns that match musical rhythm. <strong style="color:var(--bittersweet)">Things you can <em>feel</em>.</strong></p>
+        </div>
+      </div>
+
+      <div class="principle-card reveal reveal-delay-4">
+        <div class="principle-left">
+          <div class="principle-num">Principle 05</div>
+          <div class="principle-name">The Cursor as Brush</div>
+          <p class="principle-flash">Nearly all Flash sites treated the cursor as a creative tool, not a pointer. The arrow became a wand.</p>
+        </div>
+        <div class="principle-right">
+          <div class="principle-arrow"><svg viewBox="0 0 24 12"><path d="M0 6h20M16 1l5 5-5 5"/></svg> Mobile Translation</div>
+          <p class="principle-mobile">The entire phone is the brush. Tilt to paint gravity. Touch with varying pressure for intensity. Two fingers to reshape. <strong style="color:var(--bittersweet)">The body is the input device.</strong></p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="callout reveal">
+      Flash sites were screen-only experiences. Juanemo experiments are <em>physical</em> experiences. Every experiment should have at least one moment where the user thinks: "I can't do this on a laptop."
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     PART 2: API INVENTORY
+     ============================================ -->
+<section id="apis">
+  <div class="container">
+    <span class="section-label reveal">Part Two</span>
+    <h2 class="reveal">Mobile API Inventory</h2>
+    <p class="lead reveal">Everything your phone can sense, measure, and do — organized by how aggressively you should use it.</p>
+
+    <!-- TIER 1 -->
+    <div class="api-tier reveal">
+      <div class="tier-header">
+        <span class="tier-badge tier-1">Tier 1</span>
+        <span class="tier-subtitle">Use in every experiment — well-supported, low-friction</span>
+      </div>
+
+      <div class="api-cards">
+
+        <!-- DeviceOrientation -->
+        <div class="api-card reveal">
+          <div class="api-card-header">
+            <span class="api-name">DeviceOrientation / DeviceMotion</span>
+            <span class="api-what">alpha (compass) · beta (tilt F/B) · gamma (tilt L/R) · acceleration · rotationRate</span>
+          </div>
+          <div class="api-card-body">
+            <div class="api-support">
+              <span class="support-tag yes">All Mobile Browsers</span>
+              <span class="support-tag partial">iOS: requestPermission()</span>
+              <span class="api-status used">Used in Code Chords A–D</span>
+            </div>
+            <div class="api-ideas">
+              <div class="api-idea">
+                <div class="idea-icon">🧭</div>
+                <div class="idea-content">
+                  <div class="idea-name">Compass Heading</div>
+                  <div class="idea-desc">Rotate the phone to rotate a visual element. The Circle of Fifths in Giant Steps could physically align to magnetic north. Your body becomes the dial.</div>
+                </div>
+              </div>
+              <div class="api-idea">
+                <div class="idea-icon">📳</div>
+                <div class="idea-content">
+                  <div class="idea-name">Shake Detection</div>
+                  <div class="idea-desc">Threshold acceleration magnitude to trigger events — scatter orbs, load new chord, randomize configuration. The Etch-a-Sketch instinct.</div>
+                </div>
+              </div>
+              <div class="api-idea">
+                <div class="idea-icon">🎛️</div>
+                <div class="idea-content">
+                  <div class="idea-name">Tilt-Mapped Audio</div>
+                  <div class="idea-desc">Map beta/gamma to reverb mix, filter cutoff, or tempo. The phone becomes a physical knob you turn in space.</div>
+                </div>
+              </div>
+              <div class="api-idea">
+                <div class="idea-icon">⚖️</div>
+                <div class="idea-content">
+                  <div class="idea-name">Leveling / Stillness</div>
+                  <div class="idea-desc">Hold the phone perfectly flat to trigger a special state. All orbs settle, audio goes quiet. Reward stillness and patience.</div>
+                </div>
+              </div>
+              <div class="api-idea">
+                <div class="idea-icon">🌀</div>
+                <div class="idea-content">
+                  <div class="idea-name">Rapid Rotation</div>
+                  <div class="idea-desc">Spin the phone 360° to trigger a chord change or visual explosion. A dramatic physical gesture for a dramatic event.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Touch / Pointer -->
+        <div class="api-card reveal">
+          <div class="api-card-header">
+            <span class="api-name">Touch Events / Pointer Events</span>
+            <span class="api-what">Up to 10 contact points · clientX/Y · force (0–1) · radiusX/Y</span>
+          </div>
+          <div class="api-card-body">
+            <div class="api-support">
+              <span class="support-tag yes">Universal on Mobile</span>
+              <span class="api-status used">Basic tap/drag in Code Chords</span>
+            </div>
+            <div class="api-ideas">
+              <div class="api-idea">
+                <div class="idea-icon">🤏</div>
+                <div class="idea-content">
+                  <div class="idea-name">Two-Finger Pinch</div>
+                  <div class="idea-desc">Zoom into the particle field, revealing micro-detail — individual waveforms, note labels, frequency values. A microscope for music.</div>
+                </div>
+              </div>
+              <div class="api-idea">
+                <div class="idea-icon">🔄</div>
+                <div class="idea-content">
+                  <div class="idea-name">Two-Finger Rotate</div>
+                  <div class="idea-desc">Physically rotate the chord voicing — shift all notes up/down by the rotation angle mapped to semitones.</div>
+                </div>
+              </div>
+              <div class="api-idea">
+                <div class="idea-icon">🖐️</div>
+                <div class="idea-content">
+                  <div class="idea-name">Multi-Touch Chord Playing</div>
+                  <div class="idea-desc">Each finger placed on screen spawns an orb. Five fingers = five notes. Lift to remove. Your hand shapes the harmony.</div>
+                </div>
+              </div>
+              <div class="api-idea">
+                <div class="idea-icon">👆</div>
+                <div class="idea-content">
+                  <div class="idea-name">Touch Pressure</div>
+                  <div class="idea-desc">Harder press = louder, bigger, more intense. Light touch = piano, gentle. The phone responds to how you feel, not just where you touch. <code style="font-size:11px; color:var(--dun-muted)">Touch.force 0.0–1.0</code></div>
+                </div>
+              </div>
+              <div class="api-idea">
+                <div class="idea-icon">💨</div>
+                <div class="idea-content">
+                  <div class="idea-name">Swipe Velocity</div>
+                  <div class="idea-desc">Fast swipe scatters orbs. Slow swipe gently nudges. Map swipe speed to audio attack envelope — gentle vs aggressive.</div>
+                </div>
+              </div>
+              <div class="api-idea">
+                <div class="idea-icon">🫳</div>
+                <div class="idea-content">
+                  <div class="idea-name">Touch Area</div>
+                  <div class="idea-desc"><code style="font-size:11px; color:var(--dun-muted)">radiusX/Y</code> reveals fingertip vs thumb vs palm. Map contact size to different timbres — delicate fingertip plays bells, heavy palm plays bass.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vibration -->
+        <div class="api-card reveal">
+          <div class="api-card-header">
+            <span class="api-name">Vibration API</span>
+            <span class="api-what">navigator.vibrate(pattern) · arrays of [vibrate, pause, vibrate...] in ms</span>
+          </div>
+          <div class="api-card-body">
+            <div class="api-support">
+              <span class="support-tag yes">Android Chrome, Firefox</span>
+              <span class="support-tag no">Not iOS Safari</span>
+              <span class="api-status unused">Not yet used in Juanemo</span>
+            </div>
+
+            <div class="haptic-patterns">
+              <div class="haptic-pattern">
+                <div class="haptic-label">Beat Tick</div>
+                <div class="haptic-vis">
+                  <div class="haptic-bar" style="width:4px; height:15px;"></div>
+                </div>
+                <div class="haptic-code">[15]</div>
+              </div>
+              <div class="haptic-pattern">
+                <div class="haptic-label">Collision</div>
+                <div class="haptic-vis">
+                  <div class="haptic-bar" style="width:8px; height:24px;"></div>
+                </div>
+                <div class="haptic-code">[30]</div>
+              </div>
+              <div class="haptic-pattern">
+                <div class="haptic-label">Chord Change</div>
+                <div class="haptic-vis">
+                  <div class="haptic-bar" style="width:10px; height:20px;"></div>
+                  <div class="haptic-gap" style="width:4px;"></div>
+                  <div class="haptic-bar" style="width:6px; height:12px;"></div>
+                  <div class="haptic-gap" style="width:4px;"></div>
+                  <div class="haptic-bar" style="width:14px; height:28px;"></div>
+                </div>
+                <div class="haptic-code">[50, 30, 80]</div>
+              </div>
+              <div class="haptic-pattern">
+                <div class="haptic-label">Dissonance Buzz</div>
+                <div class="haptic-vis">
+                  <div class="haptic-bar" style="width:4px; height:10px;"></div>
+                  <div class="haptic-gap" style="width:2px;"></div>
+                  <div class="haptic-bar" style="width:6px; height:14px;"></div>
+                  <div class="haptic-gap" style="width:2px;"></div>
+                  <div class="haptic-bar" style="width:8px; height:20px;"></div>
+                  <div class="haptic-gap" style="width:2px;"></div>
+                  <div class="haptic-bar" style="width:12px; height:28px;"></div>
+                </div>
+                <div class="haptic-code">[20, 10, 30, 10, 50, 10, 70]</div>
+              </div>
+            </div>
+
+            <div class="api-ideas">
+              <div class="api-idea">
+                <div class="idea-icon">💥</div>
+                <div class="idea-content">
+                  <div class="idea-name">Collision Haptics</div>
+                  <div class="idea-desc">Short 30ms pulse when orbs collide. Collisions become physical events you feel in your hand.</div>
+                </div>
+              </div>
+              <div class="api-idea">
+                <div class="idea-icon">🫀</div>
+                <div class="idea-content">
+                  <div class="idea-name">Bass Frequency Rumble</div>
+                  <div class="idea-desc">Longer, softer vibration (100ms) synced to bass notes. Short, sharp vibration for highs. The phone's frequency response.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Web Audio Spatial -->
+        <div class="api-card reveal">
+          <div class="api-card-header">
+            <span class="api-name">Web Audio API (Spatial)</span>
+            <span class="api-what">PannerNode · AudioListener · HRTF panning · 3D positioning</span>
+          </div>
+          <div class="api-card-body">
+            <div class="api-support">
+              <span class="support-tag yes">All Modern Browsers</span>
+              <span class="support-tag partial">Best with Headphones</span>
+              <span class="api-status used">Mono synths in Code Chords, stereo in Piano Split</span>
+            </div>
+            <div class="api-ideas">
+              <div class="api-idea">
+                <div class="idea-icon">🎧</div>
+                <div class="idea-content">
+                  <div class="idea-name">Spatial Orb Audio</div>
+                  <div class="idea-desc">Each orb's note pans based on canvas position. Left orb = left ear. Right = right ear. With headphones, you <em>hear</em> the spatial arrangement.</div>
+                </div>
+              </div>
+              <div class="api-idea">
+                <div class="idea-icon">🎯</div>
+                <div class="idea-content">
+                  <div class="idea-name">Head-Tracking Audio</div>
+                  <div class="idea-desc">Combine DeviceOrientation with AudioListener rotation. Turn your head — the soundfield stays fixed in space. Orbs sound like they're in the room.</div>
+                </div>
+              </div>
+              <div class="api-idea">
+                <div class="idea-icon">📡</div>
+                <div class="idea-content">
+                  <div class="idea-name">Doppler Effect</div>
+                  <div class="idea-desc">Fast-moving orbs (Flock) pitch-shift slightly as they pass. Subtle but deeply immersive.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Screen Orientation -->
+        <div class="api-card reveal">
+          <div class="api-card-header">
+            <span class="api-name">Screen Orientation API</span>
+            <span class="api-what">Detect portrait/landscape · lock orientation · change events</span>
+          </div>
+          <div class="api-card-body">
+            <div class="api-support">
+              <span class="support-tag yes">Chrome, Firefox, Opera</span>
+              <span class="support-tag no">iOS: no lock support</span>
+              <span class="api-status unused">Not yet used</span>
+            </div>
+            <div class="api-ideas">
+              <div class="api-idea">
+                <div class="idea-icon">📱</div>
+                <div class="idea-content">
+                  <div class="idea-name">Orientation Mode Switch</div>
+                  <div class="idea-desc">Rotate to landscape → reveal a waveform visualizer, piano keyboard, or timeline view. The physical act of turning the phone unlocks a hidden mode.</div>
+                </div>
+              </div>
+              <div class="api-idea">
+                <div class="idea-icon">↔️</div>
+                <div class="idea-content">
+                  <div class="idea-name">Axis Swap</div>
+                  <div class="idea-desc">In Generative Type, rotating 90° remaps tilt: width becomes weight, weight becomes optical size. Same gesture, different dimension.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- TIER 2 -->
+    <div class="api-tier reveal">
+      <div class="tier-header">
+        <span class="tier-badge tier-2">Tier 2</span>
+        <span class="tier-subtitle">Use when thematically relevant — more specialized</span>
+      </div>
+
+      <div class="api-cards">
+
+        <div class="api-card reveal">
+          <div class="api-card-header">
+            <span class="api-name">Ambient Light Sensor</span>
+            <span class="api-what">Illuminance in lux · dark room ≈ 0–50 · daylight ≈ 10,000+</span>
+          </div>
+          <div class="api-card-body">
+            <div class="api-support">
+              <span class="support-tag partial">Chrome (behind flag)</span>
+              <span class="support-tag no">Limited support</span>
+            </div>
+            <div class="api-ideas">
+              <div class="api-idea">
+                <div class="idea-icon">🌙</div>
+                <div class="idea-content">
+                  <div class="idea-name">Dark Mode Physics</div>
+                  <div class="idea-desc">Dark room: orbs glow brighter, move slower (contemplative). Bright light: dimmer, faster (energetic). The room shapes the mood.</div>
+                </div>
+              </div>
+              <div class="api-idea">
+                <div class="idea-icon">🤚</div>
+                <div class="idea-content">
+                  <div class="idea-name">Shadow Play</div>
+                  <div class="idea-desc">Cover the phone's light sensor with your hand → orbs scatter into darkness. Uncover → they drift back. Your hand is the curtain.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="api-card reveal">
+          <div class="api-card-header">
+            <span class="api-name">Geolocation API</span>
+            <span class="api-what">Lat/long · altitude · heading · speed · high accuracy mode</span>
+          </div>
+          <div class="api-card-body">
+            <div class="api-support">
+              <span class="support-tag yes">Universal (permission required)</span>
+            </div>
+            <div class="api-ideas">
+              <div class="api-idea">
+                <div class="idea-icon">🌍</div>
+                <div class="idea-content">
+                  <div class="idea-name">Location-Seeded Art</div>
+                  <div class="idea-desc">GPS coordinates seed the random number generator. The experiment looks different everywhere you go. Your street, your version.</div>
+                </div>
+              </div>
+              <div class="api-idea">
+                <div class="idea-icon">🏔️</div>
+                <div class="idea-content">
+                  <div class="idea-name">Altitude Mapping</div>
+                  <div class="idea-desc">Higher elevation = higher pitched, thinner sound. Sea level = rich, full harmony. Niche but magical for the right experiment.</div>
+                </div>
+              </div>
+              <div class="api-idea">
+                <div class="idea-icon">🏃</div>
+                <div class="idea-content">
+                  <div class="idea-name">Speed-Reactive</div>
+                  <div class="idea-desc">Walking = gentle drift. Driving = streaking particles. The experiment responds to your velocity through the world.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="api-card reveal">
+          <div class="api-card-header">
+            <span class="api-name">Web Speech API</span>
+            <span class="api-what">SpeechRecognition · SpeechSynthesis · AnalyserNode for amplitude</span>
+          </div>
+          <div class="api-card-body">
+            <div class="api-support">
+              <span class="support-tag yes">Chrome, Safari, Edge</span>
+              <span class="support-tag partial">Recognition needs connection</span>
+            </div>
+            <div class="api-ideas">
+              <div class="api-idea">
+                <div class="idea-icon">🎤</div>
+                <div class="idea-content">
+                  <div class="idea-name">Voice-to-Note</div>
+                  <div class="idea-desc">Hum or sing a pitch — the experiment detects it and spawns an orb at that frequency. Your voice enters the chord.</div>
+                </div>
+              </div>
+              <div class="api-idea">
+                <div class="idea-icon">🗣️</div>
+                <div class="idea-content">
+                  <div class="idea-name">Spoken Chord Changes</div>
+                  <div class="idea-desc">Say "C major seven" and the chord changes. Hands-free conducting. Your voice directs the ensemble.</div>
+                </div>
+              </div>
+              <div class="api-idea">
+                <div class="idea-icon">📢</div>
+                <div class="idea-content">
+                  <div class="idea-name">Room Amplitude</div>
+                  <div class="idea-desc">Loud room = agitated particles. Quiet room = calm drift. The environment shapes the art without you doing anything.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="api-card reveal">
+          <div class="api-card-header">
+            <span class="api-name">Magnetometer</span>
+            <span class="api-what">Magnetic field strength in microtesla · x/y/z axes · Generic Sensor API</span>
+          </div>
+          <div class="api-card-body">
+            <div class="api-support">
+              <span class="support-tag partial">Chrome Android (behind flag)</span>
+              <span class="support-tag no">Very limited</span>
+            </div>
+            <div class="api-ideas">
+              <div class="api-idea">
+                <div class="idea-icon">🧲</div>
+                <div class="idea-content">
+                  <div class="idea-name">Compass-Driven Rotation</div>
+                  <div class="idea-desc">Giant Steps' Circle of Fifths physically aligns to magnetic north. Rotating your body rotates the harmonic space. Walk in a circle, change the chord.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- TIER 3 -->
+    <div class="api-tier reveal">
+      <div class="tier-header">
+        <span class="tier-badge tier-3">Tier 3</span>
+        <span class="tier-subtitle">Experimental / future-facing — limited support today</span>
+      </div>
+
+      <div class="api-cards">
+        <div class="api-card reveal">
+          <div class="api-card-header">
+            <span class="api-name">WebXR · Touch.force · Screen Wake Lock · Web NFC</span>
+            <span class="api-what">AR overlays · pressure 0–1 · prevent sleep · tap-to-share</span>
+          </div>
+          <div class="api-card-body">
+            <div class="api-support">
+              <span class="support-tag partial">Mixed support</span>
+              <span class="support-tag yes">Wake Lock: Safari 16.4+</span>
+            </div>
+            <div class="api-ideas">
+              <div class="api-idea">
+                <div class="idea-icon">👓</div>
+                <div class="idea-content">
+                  <div class="idea-name">AR Orbs</div>
+                  <div class="idea-desc">Place chord orbs on your desk via ARCore. Walk around them. Hear spatial audio shift as you move through the physical space.</div>
+                </div>
+              </div>
+              <div class="api-idea">
+                <div class="idea-icon">📲</div>
+                <div class="idea-content">
+                  <div class="idea-name">NFC Tokens</div>
+                  <div class="idea-desc">NFC stickers that load specific experiments when scanned. Tap phones together to share a chord progression or configuration.</div>
+                </div>
+              </div>
+              <div class="api-idea">
+                <div class="idea-icon">☀️</div>
+                <div class="idea-content">
+                  <div class="idea-name">Wake Lock (Table Stakes)</div>
+                  <div class="idea-desc">The screen should never go dark during an experience. Request on mount, release on unmount. Not a feature — infrastructure.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================
+     PART 3: INTERACTION PATTERNS
+     ============================================ -->
+<section id="patterns">
+  <div class="container">
+    <span class="section-label reveal">Part Three</span>
+    <h2 class="reveal">Interaction Patterns</h2>
+    <p class="lead reveal">Ten reusable patterns. When building a new section, pick 2–3 that fit the concept.</p>
+
+    <div class="patterns-grid">
+
+      <div class="pattern-card reveal">
+        <div class="pattern-id">P1</div>
+        <div class="pattern-name">Tilt-as-Physics</div>
+        <p class="pattern-desc">Map device orientation directly to a physical force. Beta → vertical gravity, gamma → horizontal gravity. The default for every particle-based experiment.</p>
+        <div class="pattern-impl">DeviceOrientation → beta/gamma → force vector → apply to all particles</div>
+        <div class="pattern-fallback"><strong>Fallback:</strong> Touch drag creates directional force from touch point</div>
+      </div>
+
+      <div class="pattern-card reveal reveal-delay-1">
+        <div class="pattern-id">P2</div>
+        <div class="pattern-name">Shake-to-Reset</div>
+        <p class="pattern-desc">Sharp acceleration spike triggers a dramatic reset — orbs scatter, new chord loads, config randomizes. The Etch-a-Sketch instinct made real.</p>
+        <div class="pattern-impl">DeviceMotion → acceleration magnitude > 15 m/s² → callback</div>
+        <div class="pattern-fallback"><strong>Fallback:</strong> Double-tap empty canvas area</div>
+      </div>
+
+      <div class="pattern-card reveal reveal-delay-2">
+        <div class="pattern-id">P3</div>
+        <div class="pattern-name">Pinch-to-Zoom</div>
+        <p class="pattern-desc">Two-finger pinch zooms the canvas. Micro-detail at close range, macro-overview zoomed out. Different zoom levels show different information layers.</p>
+        <div class="pattern-impl">Pointer Events → two pointer distance delta → canvas scale transform</div>
+        <div class="pattern-fallback"><strong>Fallback:</strong> +/- buttons or scroll wheel on desktop</div>
+      </div>
+
+      <div class="pattern-card reveal reveal-delay-3">
+        <div class="pattern-id">P4</div>
+        <div class="pattern-name">Rotate-to-Transform</div>
+        <p class="pattern-desc">Two-finger rotation maps to a parameter. Rotate the Circle of Fifths. Rotate the font axis space. Physical gesture, digital transformation.</p>
+        <div class="pattern-impl">Track angle between two touch points frame-over-frame</div>
+        <div class="pattern-fallback"><strong>Fallback:</strong> Scroll wheel or slider on desktop</div>
+      </div>
+
+      <div class="pattern-card reveal">
+        <div class="pattern-id">P5</div>
+        <div class="pattern-name">Pressure-as-Intensity</div>
+        <p class="pattern-desc">Map touch force to intensity. Volume, brightness, orb size, speed, saturation. Light touch = subtle. Hard press = dramatic. Like a real instrument.</p>
+        <div class="pattern-impl">Touch.force (0.0–1.0) || PointerEvent.pressure → mapped parameter</div>
+        <div class="pattern-fallback"><strong>Fallback:</strong> Single intensity level (force=0.5) on non-supporting devices</div>
+      </div>
+
+      <div class="pattern-card reveal reveal-delay-1">
+        <div class="pattern-id">P6</div>
+        <div class="pattern-name">Haptic Rhythm</div>
+        <p class="pattern-desc">Sync vibration pulses to the metronome, chord changes, or collisions. You feel the music through the device. Rhythm becomes physical.</p>
+        <div class="pattern-impl">navigator.vibrate() on audio events (beat, collision, chord change)</div>
+        <div class="pattern-fallback"><strong>Fallback:</strong> Visual-only (flash, glow). No vibration on iOS.</div>
+      </div>
+
+      <div class="pattern-card reveal reveal-delay-2">
+        <div class="pattern-id">P7</div>
+        <div class="pattern-name">Orientation-Mode-Switch</div>
+        <p class="pattern-desc">Portrait ↔ landscape dramatically alters the experience. Portrait = default. Landscape = hidden layer, alternate view, bonus mode.</p>
+        <div class="pattern-impl">screen.orientation change || matchMedia('(orientation: landscape)')</div>
+        <div class="pattern-fallback"><strong>Fallback:</strong> Always show default mode on desktop</div>
+      </div>
+
+      <div class="pattern-card reveal reveal-delay-3">
+        <div class="pattern-id">P8</div>
+        <div class="pattern-name">Spatial Audio Positioning</div>
+        <p class="pattern-desc">Map orb canvas positions to stereo/spatial panning. Left-side orbs sound left. With headphones, the spatial arrangement becomes audible music.</p>
+        <div class="pattern-impl">PannerNode per voice, position updated each frame from orb x/y</div>
+        <div class="pattern-fallback"><strong>Fallback:</strong> Simple stereo pan (already in Piano Split)</div>
+      </div>
+
+      <div class="pattern-card reveal">
+        <div class="pattern-id">P9</div>
+        <div class="pattern-name">Ambient-Reactive</div>
+        <p class="pattern-desc">Ambient light sensor or time-of-day shifts the experience. Night = contemplative, slow, warm. Day = energetic, bright, cool. Every visit is different.</p>
+        <div class="pattern-impl">AmbientLightSensor → lux → mapped parameters</div>
+        <div class="pattern-fallback"><strong>Fallback:</strong> System dark/light mode, or time-of-day from Date()</div>
+      </div>
+
+      <div class="pattern-card reveal reveal-delay-1">
+        <div class="pattern-id">P10</div>
+        <div class="pattern-name">Stillness Reward</div>
+        <p class="pattern-desc">Hold the device perfectly still for 3+ seconds. Particles settle, audio simplifies, a hidden element appears. Reward patience. Reward calm.</p>
+        <div class="pattern-impl">DeviceMotion → running avg of acceleration < threshold for N seconds</div>
+        <div class="pattern-fallback"><strong>Fallback:</strong> No cursor movement for N seconds on desktop</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     PART 4: EXPERIMENT RECOMMENDATIONS
+     ============================================ -->
+<section id="experiments">
+  <div class="container">
+    <span class="section-label reveal">Part Four</span>
+    <h2 class="reveal">Per-Experiment<br>Recommendations</h2>
+    <p class="lead reveal">Concrete ideas mapped to each experiment's sections. What to add, where, and why.</p>
+
+    <!-- EXP-01 -->
+    <div class="exp-section reveal">
+      <div class="exp-header">
+        <span class="exp-tag">EXP-01</span>
+        <span class="exp-name">Generative Typography</span>
+      </div>
+      <p class="exp-status">6 sections (A–F) · Tilt + touch already implemented · <strong style="color:var(--bittersweet)">No audio yet</strong></p>
+
+      <div class="rec-list">
+        <div class="rec-item reveal">
+          <div class="rec-section"><span class="section-letter">All</span>Sections</div>
+          <div class="rec-text">Add <span class="rec-highlight">generative ambient sound</span> — each letter gets a subtle tone based on its current axis values. As axes drift, the soundscape evolves. Think Brian Eno, not Coltrane.</div>
+        </div>
+        <div class="rec-item reveal">
+          <div class="rec-section"><span class="section-letter">A</span>Drift</div>
+          <div class="rec-text"><span class="pattern-ref">P6</span> Haptic Rhythm — subtle pulse on each letter's shift event. <span class="pattern-ref">P10</span> Stillness Reward — hold phone still, letters freeze, reveal axis values.</div>
+        </div>
+        <div class="rec-item reveal">
+          <div class="rec-section"><span class="section-letter">B</span>Proximity</div>
+          <div class="rec-text">Already tilt-enabled. Add <span class="pattern-ref">P5</span> Pressure-as-Intensity — harder touch = stronger proximity effect radius. Light touch whispers. Hard press commands.</div>
+        </div>
+        <div class="rec-item reveal">
+          <div class="rec-section"><span class="section-letter">C</span>Mouse Axes</div>
+          <div class="rec-text"><span class="pattern-ref">P7</span> Orientation-Mode-Switch — landscape maps tilt to <em>different</em> axes than portrait. Same phone, new instrument. <span class="pattern-ref">P3</span> Pinch for optical size.</div>
+        </div>
+        <div class="rec-item reveal">
+          <div class="rec-section"><span class="section-letter">D</span>Hover</div>
+          <div class="rec-text">Hold phone flat, tilt slightly to "hover" the closest letter in that direction. The phone becomes a tray of letters that slide around. Sweep = wave of silence.</div>
+        </div>
+        <div class="rec-item reveal">
+          <div class="rec-section"><span class="section-letter">E</span>Entrance</div>
+          <div class="rec-text"><span class="pattern-ref">P2</span> Shake-to-Reset — shake to replay the entrance animation. More satisfying than a button. The Etch-a-Sketch instinct.</div>
+        </div>
+        <div class="rec-item reveal">
+          <div class="rec-section"><span class="section-letter">F</span>Breathing</div>
+          <div class="rec-text"><span class="pattern-ref">P6</span> Haptic Rhythm — sync haptic pulse to breathing cycle. The phone physically <span class="rec-highlight">"breathes"</span> with the letters. A noise layer that sounds like actual breath.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXP-02 -->
+    <div class="exp-section reveal">
+      <div class="exp-header">
+        <span class="exp-tag">EXP-02</span>
+        <span class="exp-name">Code Chords</span>
+      </div>
+      <p class="exp-status">7 sections (A–G) · Tilt gravity + Tone.js audio · <strong style="color:var(--teal)">Sound implemented</strong></p>
+
+      <div class="rec-list">
+        <div class="rec-item reveal">
+          <div class="rec-section"><span class="section-letter">All</span>Sections</div>
+          <div class="rec-text"><span class="pattern-ref">P6</span> Vibrate on collision (30ms), chord change (50ms), metronome beat (15ms). <span class="pattern-ref">P8</span> Spatial audio panning. <span class="pattern-ref">P3</span> Pinch-to-zoom for detail. Screen Wake Lock always.</div>
+        </div>
+        <div class="rec-item reveal">
+          <div class="rec-section"><span class="section-letter">E</span>Magnets</div>
+          <div class="rec-text"><span class="pattern-ref">P5</span> Pressure-as-Intensity — harder press while dragging = stronger override of magnetic forces. Light drag barely moves. Hard drag overrides all repulsion.</div>
+        </div>
+        <div class="rec-item reveal">
+          <div class="rec-section"><span class="section-letter">F</span>Freeze</div>
+          <div class="rec-text"><span class="pattern-ref">P10</span> Stillness Reward — freeze triggered by holding phone perfectly still. The concept and the gesture are the same thing. Natural match.</div>
+        </div>
+        <div class="rec-item reveal">
+          <div class="rec-section"><span class="section-letter">G</span>Rain</div>
+          <div class="rec-text"><span class="pattern-ref">P1</span> Tilt-as-Physics — tilt determines which direction rain falls. Flip phone upside down = rain falls upward. Gravity obeys you.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXP-03 -->
+    <div class="exp-section reveal">
+      <div class="exp-header">
+        <span class="exp-tag">EXP-03</span>
+        <span class="exp-name">Giant Steps</span>
+      </div>
+      <p class="exp-status">4 sections · Coltrane Changes · <strong style="color:var(--bittersweet)">Most mobile-forward experiment</strong></p>
+
+      <div class="rec-list">
+        <div class="rec-item reveal">
+          <div class="rec-section"><span class="section-letter">A</span>Coltrane Circle</div>
+          <div class="rec-text"><span class="pattern-ref">P4</span> Two-finger rotate physically rotates the Circle of Fifths. Compass heading aligns to magnetic north. <span class="rec-highlight">Walking in a circle changes the chord.</span></div>
+        </div>
+        <div class="rec-item reveal">
+          <div class="rec-section"><span class="section-letter">B</span>Three-Body</div>
+          <div class="rec-text"><span class="pattern-ref">P1</span> Tilt adds gravitational bias to the three-body system. <span class="pattern-ref">P6</span> Haptic escalation as bodies approach. <span class="pattern-ref">P10</span> Hold still → stable orbit.</div>
+        </div>
+        <div class="rec-item reveal">
+          <div class="rec-section"><span class="section-letter">C</span>Bridges</div>
+          <div class="rec-text"><span class="pattern-ref">P5</span> Pressure controls chromatic bridge speed. Light touch = slow chromatic walk. Hard press = rapid run through passing tones.</div>
+        </div>
+        <div class="rec-item reveal">
+          <div class="rec-section"><span class="section-letter">D</span>Mirror</div>
+          <div class="rec-text"><span class="pattern-ref">P7</span> Portrait shows one half of the mirror. Rotate to landscape → <span class="rec-highlight">both halves revealed.</span> The physical rotation "opens" the mirror.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================
+     PART 5: CHECKLIST
+     ============================================ -->
+<section id="checklist">
+  <div class="container">
+    <span class="section-label reveal">Part Five</span>
+    <h2 class="reveal">Builder Checklist</h2>
+    <p class="lead reveal">Copy into every builder prompt. Click to check off items as you implement them.</p>
+
+    <div class="checklist-group reveal">
+      <div class="checklist-group-title" style="color:var(--bittersweet)"><span class="dot required"></span> Required — Every Section</div>
+      <ul class="checklist">
+        <li><span class="check-box" onclick="this.classList.toggle('checked')"></span><span class="check-label"><strong>Screen Wake Lock</strong> — request on mount, release on unmount</span></li>
+        <li><span class="check-box" onclick="this.classList.toggle('checked')"></span><span class="check-label"><strong>DeviceOrientation permission</strong> — iOS requestPermission() flow with "Enable Motion" button</span></li>
+        <li><span class="check-box" onclick="this.classList.toggle('checked')"></span><span class="check-label"><strong>Touch fallback</strong> — every tilt interaction must have a touch alternative</span></li>
+        <li><span class="check-box" onclick="this.classList.toggle('checked')"></span><span class="check-label"><strong>Viewport-responsive sizing</strong> — test 375px (iPhone SE) through 430px (iPhone Pro Max)</span></li>
+        <li><span class="check-box" onclick="this.classList.toggle('checked')"></span><span class="check-label"><strong>No hover-dependent interactions</strong> — anything triggered by :hover needs a touch equivalent</span></li>
+        <li><span class="check-box" onclick="this.classList.toggle('checked')"></span><span class="check-label"><strong>Spatial audio panning</strong> — orb position maps to stereo pan at minimum</span></li>
+      </ul>
+    </div>
+
+    <div class="checklist-group reveal">
+      <div class="checklist-group-title" style="color:var(--teal)"><span class="dot recommended"></span> Recommended — Pick 2–3 Per Section</div>
+      <ul class="checklist">
+        <li><span class="check-box" onclick="this.classList.toggle('checked')"></span><span class="check-label"><strong>Haptic feedback</strong> — vibrate on collisions, chord changes, and/or beat. Android only; degrade gracefully.</span></li>
+        <li><span class="check-box" onclick="this.classList.toggle('checked')"></span><span class="check-label"><strong>Pinch-to-zoom</strong> — reveal detail layers at different zoom levels</span></li>
+        <li><span class="check-box" onclick="this.classList.toggle('checked')"></span><span class="check-label"><strong>Shake-to-reset</strong> — satisfying physical gesture for resetting/randomizing</span></li>
+        <li><span class="check-box" onclick="this.classList.toggle('checked')"></span><span class="check-label"><strong>Pressure sensitivity</strong> — map Touch.force to intensity parameter</span></li>
+        <li><span class="check-box" onclick="this.classList.toggle('checked')"></span><span class="check-label"><strong>Orientation mode switch</strong> — different experience in portrait vs landscape</span></li>
+        <li><span class="check-box" onclick="this.classList.toggle('checked')"></span><span class="check-label"><strong>Stillness detection</strong> — reward holding the phone still</span></li>
+        <li><span class="check-box" onclick="this.classList.toggle('checked')"></span><span class="check-label"><strong>Multi-touch</strong> — two or more fingers do something different than one</span></li>
+      </ul>
+    </div>
+
+    <div class="checklist-group reveal">
+      <div class="checklist-group-title" style="color:var(--dun)"><span class="dot future"></span> Future-Ready — Note in Spec</div>
+      <ul class="checklist">
+        <li><span class="check-box" onclick="this.classList.toggle('checked')"></span><span class="check-label"><strong>Ambient Light Sensor</strong> — adapt visuals to lighting conditions</span></li>
+        <li><span class="check-box" onclick="this.classList.toggle('checked')"></span><span class="check-label"><strong>Magnetometer/Compass</strong> — heading-based rotation</span></li>
+        <li><span class="check-box" onclick="this.classList.toggle('checked')"></span><span class="check-label"><strong>WebXR AR</strong> — place experiment in physical space</span></li>
+        <li><span class="check-box" onclick="this.classList.toggle('checked')"></span><span class="check-label"><strong>Web NFC</strong> — share configurations between devices</span></li>
+        <li><span class="check-box" onclick="this.classList.toggle('checked')"></span><span class="check-label"><strong>Voice input</strong> — spoken commands or hummed pitches</span></li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================
+     PART 6: PHILOSOPHY
+     ============================================ -->
+<section id="philosophy" class="philosophy">
+  <div class="container">
+    <span class="section-label reveal" style="display:inline-block">Part Six</span>
+
+    <div class="big-type reveal">
+      Build for the <span class="hand">hand</span> first.
+    </div>
+
+    <div class="callout reveal">
+      The Flash-era web was magic because it made the screen feel alive. The mobile-first web should make the <em style="color:var(--bittersweet); font-style:italic;">device</em> feel alive.
+    </div>
+
+    <p class="philosophy-closing reveal">
+      The phone should feel like an instrument, a window, a toy, a partner. Not a viewport. Every experiment should have a "phone moment" — something that only works because you're holding a phone. <em>Tilt it, shake it, press it, spin it, bring it into the dark, hold it still.</em> These physical gestures create an intimacy that cursor-based interaction never could. The Flash pioneers would have killed for this.
+    </p>
+
+    <div class="section-divider reveal" style="margin-top:80px">
+      <span>Juanemo — 2026</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     SCROLL REVEAL SCRIPT
+     ============================================ -->
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, {
+    threshold: 0.08,
+    rootMargin: '0px 0px -40px 0px'
+  });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>

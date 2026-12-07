@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Giant Steps — Code Chords Section Ideas</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap');
+
+  :root {
+    --gunmetal: #1F2627;
+    --bone: #EBE2D6;
+    --bittersweet: #F25C54;
+    --dun: #D6C5AB;
+    --warm-coral: #F07167;
+    --sky-blue: #90C2E7;
+    --spring-green: #72B887;
+    --golden: #E8C547;
+    --lavender: #B8A9C9;
+    --rose: #E8858C;
+    --mint: #7EC8B7;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--gunmetal);
+    color: var(--bone);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── Header ─── */
+  .header {
+    padding: 48px 48px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    opacity: 0;
+    animation: fadeUp 0.8s ease-out 0.1s forwards;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+  }
+
+  .exp-tag {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--dun);
+    opacity: 0.5;
+  }
+
+  .header-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 14px;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--dun);
+    opacity: 0.7;
+  }
+
+  .header-date {
+    font-size: 10px;
+    color: var(--dun);
+    opacity: 0.35;
+    letter-spacing: 1px;
+  }
+
+  /* ─── Hero ─── */
+  .hero {
+    padding: 80px 48px 40px;
+    position: relative;
+  }
+
+  .hero-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--bittersweet);
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease-out 0.2s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(48px, 8vw, 96px);
+    font-weight: 400;
+    line-height: 1.0;
+    color: var(--bone);
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease-out 0.3s forwards;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--bittersweet);
+  }
+
+  .hero-sub {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--dun);
+    opacity: 0.6;
+    max-width: 560px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease-out 0.45s forwards;
+  }
+
+  /* ─── Circle of Fifths Diagram ─── */
+  .circle-section {
+    display: flex;
+    justify-content: center;
+    padding: 40px 48px 20px;
+    opacity: 0;
+    animation: fadeUp 1s ease-out 0.6s forwards;
+  }
+
+  .circle-container {
+    position: relative;
+    width: min(420px, 80vw);
+    height: min(420px, 80vw);
+  }
+
+  .circle-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .note-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    fill: var(--dun);
+    opacity: 0.5;
+    text-anchor: middle;
+    dominant-baseline: central;
+    transition: all 0.4s ease;
+  }
+
+  .note-label.active {
+    opacity: 1;
+    font-weight: 500;
+  }
+
+  .note-label.key-b { fill: var(--sky-blue); opacity: 1; }
+  .note-label.key-g { fill: var(--spring-green); opacity: 1; }
+  .note-label.key-eb { fill: var(--golden); opacity: 1; }
+
+  .circle-ring {
+    fill: none;
+    stroke: var(--dun);
+    opacity: 0.08;
+  }
+
+  .triangle-path {
+    fill: none;
+    stroke: var(--bittersweet);
+    stroke-width: 1.5;
+    opacity: 0;
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+    animation: drawTriangle 2s ease-out 1.2s forwards;
+  }
+
+  .triangle-fill {
+    fill: var(--bittersweet);
+    opacity: 0;
+    animation: fadeIn 1s ease-out 2.5s forwards;
+  }
+
+  .axis-dot {
+    r: 4;
+    opacity: 0;
+    animation: popIn 0.4s ease-out forwards;
+  }
+
+  .axis-dot.key-b { fill: var(--sky-blue); animation-delay: 1.8s; }
+  .axis-dot.key-g { fill: var(--spring-green); animation-delay: 2.0s; }
+  .axis-dot.key-eb { fill: var(--golden); animation-delay: 2.2s; }
+
+  .circle-caption {
+    text-align: center;
+    font-size: 11px;
+    color: var(--dun);
+    opacity: 0.35;
+    letter-spacing: 1px;
+    margin-top: 16px;
+    font-style: italic;
+    font-family: 'Playfair Display', serif;
+  }
+
+  /* ─── Divider ─── */
+  .divider {
+    height: 1px;
+    background: var(--dun);
+    opacity: 0.1;
+    margin: 48px 48px;
+  }
+
+  /* ─── Ideas Grid ─── */
+  .ideas-header {
+    padding: 0 48px 32px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease-out 0.8s forwards;
+  }
+
+  .ideas-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--dun);
+    opacity: 0.4;
+    margin-bottom: 8px;
+  }
+
+  .ideas-count {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    color: var(--bone);
+  }
+
+  .ideas-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1px;
+    background: rgba(214, 197, 171, 0.06);
+    margin: 0 48px;
+    border: 1px solid rgba(214, 197, 171, 0.06);
+  }
+
+  .idea-card {
+    background: var(--gunmetal);
+    padding: 40px 36px;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    animation: fadeUp 0.6s ease-out forwards;
+    transition: background 0.3s ease;
+  }
+
+  .idea-card:hover {
+    background: #242c2d;
+  }
+
+  .idea-card:nth-child(1) { animation-delay: 1.0s; }
+  .idea-card:nth-child(2) { animation-delay: 1.15s; }
+  .idea-card:nth-child(3) { animation-delay: 1.3s; }
+  .idea-card:nth-child(4) { animation-delay: 1.45s; }
+
+  .idea-number {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--bittersweet);
+    opacity: 0.8;
+    margin-bottom: 16px;
+    font-weight: 500;
+  }
+
+  .idea-name {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 3vw, 32px);
+    font-weight: 400;
+    color: var(--bone);
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+
+  .idea-tagline {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--dun);
+    opacity: 0.5;
+    margin-bottom: 20px;
+  }
+
+  .idea-description {
+    font-size: 13px;
+    line-height: 1.75;
+    color: var(--dun);
+    opacity: 0.55;
+    margin-bottom: 24px;
+    max-width: 640px;
+  }
+
+  .idea-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .detail-tag {
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border: 1px solid rgba(214, 197, 171, 0.12);
+    color: var(--dun);
+    opacity: 0.45;
+    border-radius: 2px;
+  }
+
+  .detail-tag.highlight {
+    border-color: rgba(242, 92, 84, 0.25);
+    color: var(--bittersweet);
+    opacity: 0.7;
+  }
+
+  .idea-visual-note {
+    font-size: 12px;
+    color: var(--dun);
+    opacity: 0.3;
+    border-left: 2px solid rgba(242, 92, 84, 0.2);
+    padding-left: 16px;
+    font-style: italic;
+    font-family: 'Playfair Display', serif;
+    line-height: 1.6;
+  }
+
+  /* ─── Tempo comparison ─── */
+  .tempo-section {
+    padding: 48px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease-out 1.6s forwards;
+  }
+
+  .tempo-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--dun);
+    opacity: 0.4;
+    margin-bottom: 24px;
+  }
+
+  .tempo-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .tempo-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .tempo-name {
+    font-size: 12px;
+    color: var(--dun);
+    opacity: 0.5;
+    width: 120px;
+    flex-shrink: 0;
+    text-align: right;
+  }
+
+  .tempo-bar-track {
+    flex: 1;
+    height: 3px;
+    background: rgba(214, 197, 171, 0.06);
+    position: relative;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .tempo-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    opacity: 0;
+    animation: barGrow 1.2s ease-out forwards;
+  }
+
+  .tempo-row:nth-child(1) .tempo-bar-fill { animation-delay: 1.8s; }
+  .tempo-row:nth-child(2) .tempo-bar-fill { animation-delay: 1.95s; }
+  .tempo-row:nth-child(3) .tempo-bar-fill { animation-delay: 2.1s; }
+
+  .tempo-bpm {
+    font-size: 11px;
+    color: var(--dun);
+    opacity: 0.35;
+    width: 60px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ─── Footer ─── */
+  .footer {
+    padding: 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-top: 1px solid rgba(214, 197, 171, 0.06);
+    margin-top: 32px;
+  }
+
+  .footer-note {
+    font-size: 11px;
+    color: var(--dun);
+    opacity: 0.25;
+    font-style: italic;
+    font-family: 'Playfair Display', serif;
+  }
+
+  .footer-keys {
+    display: flex;
+    gap: 16px;
+  }
+
+  .footer-key {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    color: var(--dun);
+    opacity: 0.35;
+    letter-spacing: 1px;
+  }
+
+  .footer-key-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  /* ─── Animations ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 0.06; }
+  }
+
+  @keyframes drawTriangle {
+    to { stroke-dashoffset: 0; opacity: 0.6; }
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; r: 0; }
+    to { opacity: 1; r: 4; }
+  }
+
+  @keyframes barGrow {
+    from { opacity: 0; width: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 0.8; }
+  }
+
+  /* ─── Responsive ─── */
+  @media (min-width: 900px) {
+    .ideas-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .header, .hero, .ideas-header, .tempo-section, .footer {
+      padding-left: 24px;
+      padding-right: 24px;
+    }
+    .divider, .ideas-grid {
+      margin-left: 24px;
+      margin-right: 24px;
+    }
+    .hero { padding-top: 48px; }
+    .hero-title { line-height: 1.05; }
+    .footer { flex-direction: column; gap: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <span class="exp-tag">EXP-02 · Code Chords</span>
+    <span class="header-title">Section Ideas</span>
+  </div>
+  <span class="header-date">March 2026</span>
+</div>
+
+<div class="hero">
+  <div class="hero-label">Inspired by John Coltrane, 1959</div>
+  <h1 class="hero-title"><em>Giant</em> Steps</h1>
+  <p class="hero-sub">Four approaches to visualizing Coltrane Changes — the harmonic substitution that divides the octave into three equal parts, leaping across the circle of fifths in major-third intervals.</p>
+</div>
+
+<div class="circle-section">
+  <div>
+    <div class="circle-container">
+      <svg class="circle-svg" viewBox="0 0 420 420">
+        <!-- Outer ring -->
+        <circle class="circle-ring" cx="210" cy="210" r="175" stroke-width="1"/>
+        <circle class="circle-ring" cx="210" cy="210" r="130" stroke-width="0.5"/>
+
+        <!-- The Coltrane Triangle: B → G → Eb -->
+        <!-- B = 11 o'clock (330°), G = 7 o'clock (210°), Eb = 3 o'clock (90°) -->
+        <!-- Actually: circle of fifths positions -->
+        <!-- C=top, G=1, D=2, A=3, E=4, B=5, F#/Gb=6, Db=7, Ab=8, Eb=9, Bb=10, F=11 -->
+        <!-- Each position = 30° from top, clockwise -->
+        <!-- C=0°, G=330°, D=300°, A=270°, E=240°, B=210°, F#=180°, Db=150°, Ab=120°, Eb=90°, Bb=60°, F=30° -->
+
+        <script>
+          // We'll position via JS below
+        </script>
+
+        <!-- Triangle fill -->
+        <polygon class="triangle-fill" points="113.5,61.5 113.5,358.5 369.5,210"/>
+
+        <!-- Triangle stroke -->
+        <polygon class="triangle-path" points="113.5,61.5 113.5,358.5 369.5,210"/>
+
+        <!-- Note positions on circle of fifths (radius 175, center 210,210) -->
+        <!-- Going clockwise: C(top), G, D, A, E, B, F#/Gb, Db, Ab, Eb, Bb, F -->
+
+        <!-- Tick marks -->
+        <g opacity="0.08" stroke="var(--dun)" stroke-width="1">
+          <line x1="210" y1="35" x2="210" y2="47"/><!-- C -->
+          <line x1="297.5" y1="53" x2="291.5" y2="63.4"/><!-- G -->
+          <line x1="361.6" y1="122.5" x2="351.2" y2="128.5"/><!-- D -->
+          <line x1="385" y1="210" x2="373" y2="210"/><!-- A -->
+          <line x1="361.6" y1="297.5" x2="351.2" y2="291.5"/><!-- E -->
+          <line x1="297.5" y1="361.6" x2="291.5" y2="351.2"/><!-- B -->
+          <line x1="210" y1="385" x2="210" y2="373"/><!-- F#/Gb -->
+          <line x1="122.5" y1="361.6" x2="128.5" y2="351.2"/><!-- Db -->
+          <line x1="58.4" y1="297.5" x2="68.8" y2="291.5"/><!-- Ab -->
+          <line x1="35" y1="210" x2="47" y2="210"/><!-- Eb -->
+          <line x1="58.4" y1="122.5" x2="68.8" y2="128.5"/><!-- Bb -->
+          <line x1="122.5" y1="53" x2="128.5" y2="63.4"/><!-- F -->
+        </g>
+
+        <!-- Note labels -->
+        <text class="note-label" x="210" y="24">C</text>
+        <text class="note-label" x="304" y="44">G</text>
+        <text class="note-label" x="372" y="118">D</text>
+        <text class="note-label" x="398" y="210">A</text>
+        <text class="note-label" x="372" y="304">E</text>
+        <text class="note-label key-b" x="304" y="378">B</text>
+        <text class="note-label" x="210" y="402">F♯</text>
+        <text class="note-label" x="118" y="378">D♭</text>
+        <text class="note-label" x="44" y="304">A♭</text>
+        <text class="note-label key-eb" x="24" y="210">E♭</text>
+        <text class="note-label" x="44" y="118">B♭</text>
+        <text class="note-label" x="118" y="44">F</text>
+
+        <!-- Axis dots on the three key centers -->
+        <!-- B position: ~(297.5, 367) → adjusted to triangle vertices -->
+        <circle class="axis-dot key-b" cx="297.5" cy="361.6" r="4"/>
+        <!-- Eb position: ~(35, 210) -->
+        <circle class="axis-dot key-eb" cx="58.4" cy="297.5" r="4"/>
+        <!-- G position: already have it  -->
+        <!-- Wait, let me recalculate. B, G, Eb on the circle of fifths: -->
+        <!-- G is at position 1 (330° from top, clockwise) → but in standard circle layout going clockwise from top: -->
+        <!-- Let me use the label positions directly -->
+        <circle class="axis-dot key-g" cx="297.5" cy="53" r="4"/>
+        <circle class="axis-dot key-b" cx="297.5" cy="367" r="4"/>
+        <circle class="axis-dot key-eb" cx="47" cy="210" r="4"/>
+
+        <!-- Key center labels -->
+        <text x="320" y="44" font-family="Playfair Display, serif" font-size="10" fill="var(--spring-green)" opacity="0.6" font-style="italic">maj</text>
+        <text x="320" y="378" font-family="Playfair Display, serif" font-size="10" fill="var(--sky-blue)" opacity="0.6" font-style="italic">maj</text>
+        <text x="24" y="226" font-family="Playfair Display, serif" font-size="10" fill="var(--golden)" opacity="0.6" font-style="italic">maj</text>
+      </svg>
+    </div>
+    <div class="circle-caption">The Coltrane Triangle — three key centers, each a major third apart</div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<div class="ideas-header">
+  <div class="ideas-label">Section Concepts</div>
+  <div class="ideas-count">Four Directions</div>
+</div>
+
+<div class="ideas-grid">
+
+  <div class="idea-card">
+    <div class="idea-number">IDEA 01</div>
+    <div class="idea-name">Coltrane Circle</div>
+    <div class="idea-tagline">The geometry of key centers</div>
+    <p class="idea-description">Render the 12 keys as points on a circle. Orbs gravitate toward the active key center. When a Coltrane Change fires, orbs slingshot across the diameter — B to G to E♭ and back. The equilateral triangle pulses on each leap, making the symmetric division visible.</p>
+    <div class="idea-details">
+      <span class="detail-tag highlight">Circle of Fifths</span>
+      <span class="detail-tag">12 Key Points</span>
+      <span class="detail-tag">Slingshot Physics</span>
+      <span class="detail-tag">Triangle Pulse</span>
+    </div>
+    <div class="idea-visual-note">At slow tempo: elegant orbits tracing the triangle. At Giant Steps tempo: a blur of triangular motion — what the tune feels like.</div>
+  </div>
+
+  <div class="idea-card">
+    <div class="idea-number">IDEA 02</div>
+    <div class="idea-name">Three-Body Problem</div>
+    <div class="idea-tagline">Competing gravity wells</div>
+    <p class="idea-description">Three gravitational attractors arranged in a triangle, one per tonal center (B, G, E♭). Orbs get pulled toward whichever key is active. Giant Steps moves so fast (~2 beats per chord) that orbs are perpetually in flight between wells. Tempo control shifts from controlled orbits to genuine chaos.</p>
+    <div class="idea-details">
+      <span class="detail-tag highlight">3 Gravity Wells</span>
+      <span class="detail-tag">N-Body Physics</span>
+      <span class="detail-tag">Tempo = Chaos</span>
+      <span class="detail-tag">Color Per Key</span>
+    </div>
+    <div class="idea-visual-note">The three-body problem is famously unsolvable — fitting, since Giant Steps was considered nearly unplayable when Coltrane first brought it to the session.</div>
+  </div>
+
+  <div class="idea-card">
+    <div class="idea-number">IDEA 03</div>
+    <div class="idea-name">Chromatic Bridges</div>
+    <div class="idea-tagline">The ii-V paths between key centers</div>
+    <p class="idea-description">What makes Giant Steps hard to solo over is the passing chords — the ii-V pairs that connect key centers. Visualize these as temporary force-field arcs between two wells. Orbs travel along ephemeral bridges during the ii-V, then settle into the new key center on resolution. Bridges glow, flicker, and dissolve.</p>
+    <div class="idea-details">
+      <span class="detail-tag highlight">ii-V Bridges</span>
+      <span class="detail-tag">Ephemeral Arcs</span>
+      <span class="detail-tag">Resolution Glow</span>
+      <span class="detail-tag">Path Animation</span>
+    </div>
+    <div class="idea-visual-note">Bridges appear 2 beats before the resolution — you see the path before you hear the destination. The visual leads the ear.</div>
+  </div>
+
+  <div class="idea-card">
+    <div class="idea-number">IDEA 04</div>
+    <div class="idea-name">Mirror Symmetry</div>
+    <div class="idea-tagline">Dividing twelve into three</div>
+    <p class="idea-description">Lean into the fundamental symmetry: 12 ÷ 3. Everything has three-fold rotational symmetry. Each note spawns three orbs — one per key center — mirrored at 120° intervals. When the progression resolves, the mirrors briefly align into a single unified form before splitting again.</p>
+    <div class="idea-details">
+      <span class="detail-tag highlight">3-Fold Symmetry</span>
+      <span class="detail-tag">Tripled Orbs</span>
+      <span class="detail-tag">120° Mirrors</span>
+      <span class="detail-tag">Alignment Flash</span>
+    </div>
+    <div class="idea-visual-note">The moment of alignment — when all three mirrors converge — could be accompanied by a unison chord. Three voices becoming one, then splitting apart.</div>
+  </div>
+
+</div>
+
+<div class="divider"></div>
+
+<div class="tempo-section">
+  <div class="tempo-label">Tempo Context</div>
+  <div class="tempo-bars">
+    <div class="tempo-row">
+      <span class="tempo-name">Section A (current)</span>
+      <div class="tempo-bar-track">
+        <div class="tempo-bar-fill" style="width: 41%; background: var(--dun);"></div>
+      </div>
+      <span class="tempo-bpm">80–160</span>
+    </div>
+    <div class="tempo-row">
+      <span class="tempo-name">Giant Steps (album)</span>
+      <div class="tempo-bar-track">
+        <div class="tempo-bar-fill" style="width: 78%; background: var(--bittersweet);"></div>
+      </div>
+      <span class="tempo-bpm">~286</span>
+    </div>
+    <div class="tempo-row">
+      <span class="tempo-name">Harmonic rhythm</span>
+      <div class="tempo-bar-track">
+        <div class="tempo-bar-fill" style="width: 95%; background: var(--golden); opacity: 0.7;"></div>
+      </div>
+      <span class="tempo-bpm">2 beats/chord</span>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <span class="footer-note">New section within EXP-02 Code Chords — not a standalone experiment</span>
+  <div class="footer-keys">
+    <div class="footer-key">
+      <div class="footer-key-dot" style="background: var(--sky-blue);"></div>
+      B maj
+    </div>
+    <div class="footer-key">
+      <div class="footer-key-dot" style="background: var(--spring-green);"></div>
+      G maj
+    </div>
+    <div class="footer-key">
+      <div class="footer-key-dot" style="background: var(--golden);"></div>
+      E♭ maj
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

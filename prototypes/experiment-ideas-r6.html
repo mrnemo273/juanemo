@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juanemo — Experiment Ideas R6: Collision Changes Variations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gunmetal: #1F2627;
+    --bone: #EBE2D6;
+    --bittersweet: #F25C54;
+    --dun: #D6C5AB;
+    --outer-space: #364245;
+    --keyline: rgba(214, 197, 171, 0.08);
+    --keyline-light: rgba(214, 197, 171, 0.12);
+    --blue-note: #5B8CA1;
+    --brass: #C4964A;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html {
+    background: var(--gunmetal);
+    color: var(--dun);
+    font-family: 'DM Sans', sans-serif;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(214,197,171,0.15) transparent;
+  }
+
+  body { min-height: 100vh; -webkit-font-smoothing: antialiased; }
+
+  .header {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--gunmetal);
+    border-bottom: 1px solid var(--keyline);
+    padding: 20px clamp(24px, 5vw, 80px);
+    display: flex; align-items: center; justify-content: space-between;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  .header-left { display: flex; align-items: baseline; gap: 14px; }
+  .header-logo {
+    font-family: 'Roboto Flex', sans-serif;
+    font-variation-settings: 'wdth' 85, 'wght' 600, 'opsz' 24;
+    font-size: 18px; color: var(--dun); letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .header-phase {
+    font-size: 9px; font-weight: 500; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--brass); opacity: 0.7;
+  }
+  .header-right { display: flex; align-items: center; gap: 16px; }
+  .approved-count {
+    font-size: 10px; font-weight: 500; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--dun); opacity: 0.3; transition: opacity 0.3s ease;
+  }
+  .approved-count.has-items { opacity: 0.7; }
+  .approved-count .num { color: var(--bittersweet); font-weight: 600; }
+  .copy-all-btn {
+    display: none; align-items: center; gap: 7px;
+    padding: 8px 18px; background: transparent;
+    border: 1px solid var(--bittersweet); border-radius: 3px;
+    color: var(--bittersweet); font-family: 'DM Sans', sans-serif;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; cursor: pointer; transition: all 0.25s ease;
+  }
+  .copy-all-btn.visible { display: flex; }
+  .copy-all-btn:hover { background: var(--bittersweet); color: var(--gunmetal); }
+  .copy-all-btn svg { width: 13px; height: 13px; }
+  .copy-all-btn.copied { border-color: rgba(214,197,171,0.3); color: var(--dun); background: transparent; }
+
+  .intro { padding: 80px clamp(24px, 5vw, 80px) 60px; max-width: 760px; }
+  .intro-number {
+    font-size: 9px; font-weight: 500; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--brass); opacity: 0.6; margin-bottom: 20px;
+  }
+  .intro h1 {
+    font-family: 'Roboto Flex', sans-serif;
+    font-variation-settings: 'wdth' 120, 'wght' 300, 'opsz' 72;
+    font-size: clamp(36px, 5vw, 56px); color: var(--dun); line-height: 1.1; margin-bottom: 24px;
+  }
+  .intro p {
+    font-size: 14px; line-height: 1.8; color: var(--dun); opacity: 0.4; max-width: 560px;
+  }
+  .intro p em { color: var(--brass); font-style: normal; opacity: 0.7; }
+
+  .context-bar {
+    padding: 16px clamp(24px, 5vw, 80px);
+    background: rgba(196,150,74,0.03);
+    border-top: 1px solid var(--keyline);
+    border-bottom: 1px solid var(--keyline);
+    display: flex; align-items: center; gap: 16px;
+  }
+  .context-label {
+    font-size: 8px; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--brass); opacity: 0.5;
+    white-space: nowrap;
+  }
+  .context-tiles {
+    display: flex; gap: 6px;
+  }
+  .context-tile {
+    width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; border-radius: 3px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .context-tile.locked {
+    background: rgba(242,92,84,0.12); color: var(--bittersweet); border: 1px solid rgba(242,92,84,0.25);
+  }
+  .context-tile.open {
+    background: transparent; color: var(--dun); opacity: 0.2; border: 1px solid var(--keyline-light);
+  }
+  .context-desc {
+    font-size: 11px; color: var(--dun); opacity: 0.25; margin-left: auto;
+  }
+
+  .ideas-grid {
+    padding: 0 0 120px;
+    display: flex; flex-direction: column; gap: 1px; background: var(--keyline);
+  }
+
+  .idea-card {
+    background: var(--gunmetal);
+    display: grid; grid-template-columns: 1fr 380px;
+    gap: 0; min-height: 480px; position: relative; transition: background 0.4s ease;
+  }
+  .idea-card:nth-child(even) { grid-template-columns: 380px 1fr; }
+  .idea-card:nth-child(even) .idea-sketch { order: -1; }
+  .idea-card.approved { background: rgba(31, 38, 39, 0.6); }
+  .idea-card.passed { opacity: 0.25; pointer-events: none; }
+
+  .idea-content {
+    padding: 48px 56px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+
+  .idea-meta { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+  .idea-number {
+    font-size: 9px; font-weight: 500; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--bittersweet); opacity: 0.7;
+  }
+  .idea-section-badge {
+    font-size: 9px; font-weight: 700; letter-spacing: 0.08em;
+    color: var(--brass); background: rgba(196,150,74,0.08);
+    padding: 3px 10px; border-radius: 2px; border: 1px solid rgba(196,150,74,0.15);
+  }
+  .idea-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .idea-tag {
+    font-size: 8px; font-weight: 500; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--dun); opacity: 0.25;
+    padding: 3px 8px; border: 1px solid var(--keyline-light); border-radius: 2px;
+  }
+  .idea-tag.jazz { color: var(--blue-note); border-color: rgba(91,140,161,0.2); opacity: 0.5; }
+
+  .idea-title {
+    font-family: 'Roboto Flex', sans-serif;
+    font-variation-settings: 'wdth' 110, 'wght' 400, 'opsz' 48;
+    font-size: clamp(24px, 2.5vw, 32px); color: var(--dun); line-height: 1.2; margin-bottom: 16px;
+  }
+  .idea-subtitle {
+    font-size: 11px; font-weight: 500; letter-spacing: 0.06em;
+    color: var(--dun); opacity: 0.35; text-transform: uppercase; margin-bottom: 20px;
+  }
+  .idea-description {
+    font-size: 13px; line-height: 1.75; color: var(--dun); opacity: 0.4;
+    max-width: 480px; margin-bottom: 20px;
+  }
+
+  .idea-music-theory {
+    margin-top: 8px; padding: 12px 16px;
+    background: rgba(91,140,161,0.04);
+    border-left: 2px solid rgba(91,140,161,0.2);
+    border-radius: 0 3px 3px 0;
+  }
+  .idea-music-theory-label {
+    font-size: 8px; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--blue-note); opacity: 0.6; margin-bottom: 4px;
+  }
+  .idea-music-theory p { font-size: 11px; line-height: 1.6; color: var(--dun); opacity: 0.35; }
+
+  .idea-reuse {
+    margin-top: 12px; padding: 12px 16px;
+    background: rgba(196,150,74,0.04);
+    border-left: 2px solid rgba(196,150,74,0.2);
+    border-radius: 0 3px 3px 0;
+  }
+  .idea-reuse-label {
+    font-size: 8px; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--brass); opacity: 0.5; margin-bottom: 4px;
+  }
+  .idea-reuse p { font-size: 11px; line-height: 1.6; color: var(--dun); opacity: 0.35; }
+
+  .idea-interactions { margin-top: 12px; }
+  .idea-interactions-label {
+    font-size: 8px; font-weight: 600; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--dun); opacity: 0.2; margin-bottom: 8px;
+  }
+  .idea-interaction-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .interaction-chip {
+    font-size: 10px; font-weight: 400; color: var(--dun); opacity: 0.3;
+    padding: 4px 10px; border: 1px solid var(--keyline-light); border-radius: 2px;
+  }
+
+  .idea-actions { display: flex; gap: 8px; margin-top: 32px; }
+  .btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 10px 22px; border: 1px solid var(--keyline-light); border-radius: 3px;
+    background: transparent; font-family: 'DM Sans', sans-serif;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; cursor: pointer; transition: all 0.25s ease;
+  }
+  .btn svg { width: 12px; height: 12px; }
+  .btn-approve { color: var(--bittersweet); border-color: rgba(242,92,84,0.25); }
+  .btn-approve:hover { background: var(--bittersweet); color: var(--gunmetal); border-color: var(--bittersweet); }
+  .btn-pass { color: var(--dun); opacity: 0.3; }
+  .btn-pass:hover { opacity: 0.6; border-color: rgba(214,197,171,0.25); }
+  .btn-undo { color: var(--dun); opacity: 0.4; border-color: rgba(214,197,171,0.15); }
+  .btn-undo:hover { opacity: 0.7; }
+  .idea-card.approved .idea-actions .btn-approve,
+  .idea-card.approved .idea-actions .btn-pass { display: none; }
+  .idea-card:not(.approved) .idea-actions .btn-undo { display: none; }
+  .approved-badge {
+    display: none; align-items: center; gap: 6px;
+    font-size: 9px; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--bittersweet); opacity: 0.7;
+  }
+  .approved-badge svg { width: 14px; height: 14px; }
+  .idea-card.approved .approved-badge { display: flex; }
+
+  .idea-sketch {
+    position: relative; background: rgba(214,197,171,0.015);
+    border-left: 1px solid var(--keyline);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; min-height: 480px;
+  }
+  .idea-card:nth-child(even) .idea-sketch { border-left: none; border-right: 1px solid var(--keyline); }
+  .sketch-canvas { width: 100%; height: 100%; position: absolute; inset: 0; }
+
+  @media (max-width: 900px) {
+    .idea-card, .idea-card:nth-child(even) { grid-template-columns: 1fr; }
+    .idea-card:nth-child(even) .idea-sketch { order: 0; }
+    .idea-sketch { min-height: 300px; border-left: none !important; border-right: none !important; border-top: 1px solid var(--keyline); }
+    .idea-content { padding: 32px 28px; }
+    .context-bar { flex-wrap: wrap; }
+    .context-desc { margin-left: 0; margin-top: 8px; width: 100%; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .idea-card { animation: fadeUp 0.5s ease both; }
+  .idea-card:nth-child(1) { animation-delay: 0.05s; }
+  .idea-card:nth-child(2) { animation-delay: 0.1s; }
+  .idea-card:nth-child(3) { animation-delay: 0.15s; }
+  .idea-card:nth-child(4) { animation-delay: 0.2s; }
+  .idea-card:nth-child(5) { animation-delay: 0.25s; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <span class="header-logo">Juanemo</span>
+    <span class="header-phase">Ideas — Round 6: Collision Variations</span>
+  </div>
+  <div class="header-right">
+    <span class="approved-count" id="approvedCount"><span class="num" id="approvedNum">0</span> Approved</span>
+    <button class="copy-all-btn" id="copyAllBtn" onclick="copyApproved()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+      Copy All to Clipboard
+    </button>
+  </div>
+</header>
+
+<section class="intro">
+  <div class="intro-number">Round 6 — Collision Changes Sections</div>
+  <h1>Same orbs, new physics</h1>
+  <p>Experiment 02 is live with one section. Generative Typography has six. Let's give Collision Changes the same treatment — <em>five new sections</em> that each twist the orb physics in a different direction. Same Tone.js engine, same chord progression, same per-note colors. Different rules, different feel, different music. Each section is a variation on a theme — like a jazz standard played in five different styles.</p>
+</section>
+
+<div class="context-bar">
+  <span class="context-label">Sections</span>
+  <div class="context-tiles">
+    <span class="context-tile locked">A</span>
+    <span class="context-tile open">B</span>
+    <span class="context-tile open">C</span>
+    <span class="context-tile open">D</span>
+    <span class="context-tile open">E</span>
+    <span class="context-tile open">F</span>
+  </div>
+  <span class="context-desc">A is live (free-float collisions). Picking 5 more sections from these ideas.</span>
+</div>
+
+<div class="ideas-grid" id="ideasGrid"></div>
+
+<script>
+const BITTER = '#F25C54';
+const DUN = '#D6C5AB';
+const BLUE = '#5B8CA1';
+const BRASS = '#C4964A';
+const BONE = '#EBE2D6';
+
+// Per-note colors from the builder
+const NOTE_COLORS = {
+  C: '#E8836F', D: '#6BA3C7', E: '#5EBB7A', F: '#D4A84E', G: '#9B8EC4', A: '#D4708A', B: '#5EC4A8'
+};
+
+const IDEAS = [
+  {
+    id: 'gravity-well',
+    section: 'B',
+    title: 'Gravity Well',
+    subtitle: 'Orbs orbit a central mass — concentric rings of harmony',
+    description: 'A heavy invisible mass sits at the center of the screen. Orbs orbit it like planets around a star — their distance from the center determines their orbital speed (closer = faster, Kepler\'s law). Chord tones orbit in tight inner rings, extensions orbit further out. The visual is concentric halos of color, slowly rotating at different speeds. When orbits cross and orbs collide, the dyad sounds — but now collisions have a rhythmic regularity because the orbits are periodic. Drag an orb to fling it into a new orbit (slingshot). On mobile, tilt shifts the central mass off-center, warping all orbits into ellipses. The music becomes a cycle of predictable collisions with occasional surprises when orbits intersect at unexpected angles.',
+    tags: ['Physics', 'Canvas'],
+    jazzTags: ['Orbital Harmony', 'Kepler', 'Cycles'],
+    musicTheory: 'In jazz, rhythm section players "orbit" around the beat — the bass walks in steady quarter notes (tight orbit), the piano comps in syncopated rhythms (wider orbit), and the soloist floats freely (outermost orbit). Concentric orbits mirror this layered timekeeping. When inner and outer orbits collide, it\'s like a rhythmic accent — a bomb drop from the drummer that lines up with the bass. The periodicity of orbits creates a natural groove: collisions happen at regular intervals, giving the piece a pulse that the free-float section (A) doesn\'t have.',
+    reuse: 'Same audioEngine.ts, chordData.ts, and per-note colors. Reuses the particle type but adds `orbitRadius` and `angularVelocity` properties. The collision detection and sound triggering are identical — only the position-update logic changes (circular motion replaces linear drift). Voice-leading on chord change works exactly the same.',
+    interactions: ['Watch orbital collisions', 'Drag orbs to new orbits (slingshot)', 'Tilt to offset central mass (elliptical orbits)', 'Tap to add orbs to outer ring'],
+    sketch: drawGravityWellSketch,
+  },
+  {
+    id: 'flock',
+    section: 'C',
+    title: 'Flock',
+    subtitle: 'Orbs swarm as a school — density controls harmonic texture',
+    description: 'The orbs behave like a flock of birds — they follow three simple rules: separate (don\'t crowd), align (match neighbors\' direction), cohere (steer toward the group center). Your cursor or tilt is a "leader" the flock follows. The musical magic: when the flock is tight (all orbs close together), collisions are constant and dense — you hear a lush, sustained chord. When the flock scatters (cursor moves fast or tilt is sharp), collisions thin out — you hear sparse, isolated notes. The texture goes from "full band" to "solo" based on visual density. The flock breathes — it contracts and expands organically, and the music breathes with it.',
+    tags: ['Boids Algorithm', 'Canvas'],
+    jazzTags: ['Texture', 'Ensemble Density', 'Breathing'],
+    musicTheory: 'Jazz ensembles control texture dynamically — a trio can sound enormous when playing tight, interlocking rhythms (dense flock), or barely there when each player leaves space (scattered flock). Miles Davis\'s "Kind of Blue" sessions are a masterclass in breathing — the band swells together and thins together, like a single organism. The boids algorithm recreates this naturally: the separation force prevents harmonic mud (no one steps on anyone\'s notes), the cohesion force keeps the group together (the section plays as a unit), and the alignment force gives everyone the same phrasing direction.',
+    reuse: 'Reuses audioEngine.ts and chordData.ts entirely. The physics hook gets a mode flag — instead of individual drift + attraction, it runs boids rules (separation, alignment, cohesion). Collision detection is identical. The key addition is a "density" metric (average distance between all orbs) that could optionally modulate the reverb wet or delay feedback — denser flock = more reverb for a blurred wash.',
+    interactions: ['Cursor/tilt guides the flock', 'Move fast to scatter (sparse notes)', 'Move slow to gather (dense chords)', 'Tap to add orbs to the flock'],
+    sketch: drawFlockSketch,
+  },
+  {
+    id: 'magnets',
+    section: 'D',
+    title: 'Magnets',
+    subtitle: 'Consonance attracts, dissonance repels — the physics IS the harmony',
+    description: 'Each orb has a magnetic charge, but it\'s not + and −. It\'s musical: orbs whose notes form consonant intervals (perfect 5ths, major 3rds, octaves) attract each other. Orbs whose notes form dissonant intervals (minor 2nds, tritones) repel. The physics IS the music theory — you literally SEE tension and resolution as spatial relationships. Consonant pairs orbit each other in gentle pairs. Dissonant pairs push apart, vibrating with barely-contained energy. When you force a dissonant pair together (drag them), they fight back — and when they finally collide, the dissonant dyad sounds harsh and urgent. Release them and they spring apart with a sigh of resolution. On chord change, the magnetic relationships reshuffle — what was consonant becomes dissonant and vice versa.',
+    tags: ['Magnetic Physics', 'Canvas'],
+    jazzTags: ['Consonance/Dissonance', 'Tension/Resolution', 'Interval Theory'],
+    musicTheory: 'The tension between consonance and dissonance is the engine of all Western music. In jazz, dominant 7th chords are built from a tritone (the most dissonant interval) that "wants" to resolve to a consonant interval — the tritone B-F in G7 resolves to C-E in Cmaj7. This magnetic model makes that resolution VISIBLE: during the G7 chord, the B and F orbs push each other apart (tritone repulsion). When the chord changes to Cmaj7 and those notes retune to C and E, they suddenly attract (major 3rd consonance) and snap together. You see the resolution happen in real-time.',
+    reuse: 'Same audioEngine.ts and chordData.ts. The physics hook adds an interval-based force calculation: for each orb pair, compute the interval in semitones, look up its consonance rating, and apply attraction (positive) or repulsion (negative) force proportionally. The consonance table: unison (12), octave (11), P5 (10), P4 (9), M3 (8), m3 (7), M6 (6), m6 (5), M2 (3), m7 (2), M7 (1), tritone (0). Forces scale linearly from this rating.',
+    interactions: ['Watch consonant orbs attract, dissonant orbs repel', 'Drag dissonant pairs together (hear the tension)', 'Release to hear resolution', 'Chord changes reshuffle all magnetic relationships'],
+    sketch: drawMagnetsSketch,
+  },
+  {
+    id: 'freeze-release',
+    section: 'E',
+    title: 'Freeze & Release',
+    subtitle: 'Silence is music too — tap to freeze, tap to explode',
+    description: 'The orbs drift and collide as usual — then you tap. Everything freezes. All motion stops. Silence. The orbs hang in space like a photograph of a jazz band mid-note. Hold the silence as long as you want. Tap again and everything releases — the orbs burst outward from their frozen positions with extra energy, causing a flurry of collisions and a dense burst of sound. Then they settle back into their lazy drift. The musical idea is "space" — the rests between notes, the pause before the bridge, the silence after the climax. Miles Davis famously said jazz is "the notes you don\'t play." This section lets you conduct the silence. Multiple freezes create a rhythmic conversation: sound-silence-SOUND-silence-sound.',
+    tags: ['State Toggle', 'Canvas'],
+    jazzTags: ['Space', 'Rests', 'Dynamics'],
+    musicTheory: 'In jazz, the most powerful moments are often silent. The grand pause before the final chorus. The breath between phrases where the audience leans forward. Thelonious Monk would lift his hands mid-solo and let the rhythm section carry alone — the absence of piano was more dramatic than any run. The freeze-release mechanic captures this: freezing stores kinetic energy (musical tension), releasing it creates a burst of activity (tension release). The longer the freeze, the more dramatic the release feels — just like in music.',
+    reuse: 'Minimal new code. Same physics hook with a single boolean `frozen` flag — when true, velocity is stored but position updates stop. On release, stored velocities get a multiplier (1.5x–2x) for the burst effect. The audio engine is unchanged — it just stops getting collision events during freeze. A subtle visual: frozen orbs get a crystalline glow (brighter outline, slight shimmer), released orbs get a motion-blur trail for 500ms.',
+    interactions: ['Tap/click to freeze (silence)', 'Hold the silence', 'Tap/click again to release (burst)', 'Multiple freezes create rhythmic conversation', 'Tilt while frozen to aim the release direction'],
+    sketch: drawFreezeSketch,
+  },
+  {
+    id: 'rain',
+    section: 'F',
+    title: 'Rain',
+    subtitle: 'Notes fall like raindrops — tilt to control the downpour',
+    description: 'Orbs spawn continuously at the top of the screen and fall downward under gravity. When they hit the bottom edge, they sound their note and bounce back up with less energy — eventually settling as a puddle of spent notes at the bottom. When falling orbs collide with each other mid-air, both notes ring. The density of the rain is controlled by tilt angle: hold your phone level and it\'s a gentle drizzle — a few notes per second, sparse and contemplative. Tilt sharply and it\'s a downpour — orbs stream down in sheets, colliding constantly, creating a wall of harmonic sound. On desktop, vertical mouse position controls rain density (top of screen = drizzle, bottom = downpour). The chord progression still cycles, retuning the raindrops as they spawn. Early rain is Dm7, then it shifts to G7 drops, to Cmaj7 drops — each wave of rain carries a different chord color.',
+    tags: ['Particle Emitter', 'Canvas', 'Gyroscope'],
+    jazzTags: ['Dynamics', 'Tempo', 'Ballad vs Uptempo'],
+    musicTheory: 'Jazz tempo is feel — a ballad at 60bpm creates space and intimacy, an uptempo burner at 280bpm creates urgency and virtuosity. The rain metaphor maps directly: drizzle = ballad (sparse, each note has weight), downpour = uptempo (dense, notes blur into texture). Jazz drummers control this with the ride cymbal — light touch for ballad feel, heavy for swing. The rain density is your ride cymbal. The gravitational angle (tilt) adds another dimension — angling the rain creates diagonal paths that change which orbs collide, like shifting the accent pattern in a drum groove.',
+    reuse: 'Reuses audioEngine.ts and chordData.ts. The physics hook switches to emitter mode: a spawn function creates new particles at random X positions along the top edge at a configurable rate (density). Gravity is constant downward (not inter-particle attraction). Bounce off bottom edge with 0.5 restitution (lower than section A — rain "splashes" and dies). Collision detection is unchanged. New: a particle lifetime — orbs that have bounced 3 times fade out and are removed, keeping the total count manageable. The density slider maps to spawn rate (1–15 orbs/second).',
+    interactions: ['Watch the rain of notes', 'Tilt to control density (drizzle vs downpour)', 'Tilt angle changes rain direction', 'Desktop: mouse Y controls density', 'Chord changes color the rain waves'],
+    sketch: drawRainSketch,
+  },
+];
+
+// ─── SKETCH FUNCTIONS ───
+
+function drawGravityWellSketch(ctx, w, h, t) {
+  ctx.clearRect(0, 0, w, h);
+  const cx = w/2, cy = h/2;
+  const colors = Object.values(NOTE_COLORS);
+
+  // Central mass glow
+  ctx.globalAlpha = 0.04 + 0.02 * Math.sin(t * 0.5);
+  const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, 80);
+  grad.addColorStop(0, DUN);
+  grad.addColorStop(1, 'transparent');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 80, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Orbit rings
+  const orbits = [60, 95, 130, 165];
+  orbits.forEach((r, i) => {
+    ctx.strokeStyle = DUN;
+    ctx.globalAlpha = 0.03;
+    ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+
+  // Orbiting orbs
+  const orbs = [
+    { orbit: 60, speed: 1.2, note: 0, size: 14 },
+    { orbit: 60, speed: 1.2, note: 1, size: 12, offset: Math.PI },
+    { orbit: 95, speed: 0.7, note: 2, size: 16 },
+    { orbit: 95, speed: 0.7, note: 3, size: 13, offset: 2.1 },
+    { orbit: 130, speed: 0.45, note: 4, size: 18 },
+    { orbit: 165, speed: 0.3, note: 5, size: 11 },
+    { orbit: 165, speed: 0.3, note: 6, size: 15, offset: 1.5 },
+  ];
+
+  orbs.forEach((orb, i) => {
+    const angle = t * orb.speed + (orb.offset || i * 0.9);
+    const ox = cx + Math.cos(angle) * orb.orbit;
+    const oy = cy + Math.sin(angle) * orb.orbit;
+
+    ctx.fillStyle = colors[orb.note % colors.length];
+    ctx.globalAlpha = 0.15 + 0.08 * Math.sin(t + i);
+    ctx.beginPath();
+    ctx.arc(ox, oy, orb.size, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = colors[orb.note % colors.length];
+    ctx.globalAlpha = 0.4 + 0.2 * Math.sin(t * 0.7 + i);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(ox, oy, orb.size, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+
+  ctx.globalAlpha = 1;
+}
+
+function drawFlockSketch(ctx, w, h, t) {
+  ctx.clearRect(0, 0, w, h);
+  const colors = Object.values(NOTE_COLORS);
+  const flock = [];
+  const count = 12;
+  const cx = w * 0.5 + Math.sin(t * 0.25) * w * 0.15;
+  const cy = h * 0.5 + Math.cos(t * 0.2) * h * 0.1;
+
+  // Flock contracts and expands
+  const spread = 40 + 30 * Math.sin(t * 0.35);
+
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * Math.PI * 2 + t * 0.3;
+    const dist = spread * (0.5 + 0.5 * Math.sin(i * 2.7 + t * 0.5));
+    const x = cx + Math.cos(angle + Math.sin(t * 0.4 + i) * 0.5) * dist;
+    const y = cy + Math.sin(angle + Math.cos(t * 0.35 + i) * 0.5) * dist;
+    const r = 8 + 4 * Math.sin(i + t * 0.3);
+
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.globalAlpha = 0.12 + 0.06 * Math.sin(t * 0.5 + i);
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = colors[i % colors.length];
+    ctx.globalAlpha = 0.35 + 0.15 * Math.sin(t * 0.4 + i);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Leader indicator
+  ctx.globalAlpha = 0.06;
+  ctx.strokeStyle = BRASS;
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 6]);
+  ctx.beginPath();
+  ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.globalAlpha = 1;
+}
+
+function drawMagnetsSketch(ctx, w, h, t) {
+  ctx.clearRect(0, 0, w, h);
+  const colors = Object.values(NOTE_COLORS);
+
+  // Consonant pair (orbiting close)
+  const pairCx = w * 0.35, pairCy = h * 0.4;
+  const pairDist = 25 + 5 * Math.sin(t * 1.5);
+  const pairAngle = t * 0.8;
+
+  // Orb 1 (C - root)
+  const p1x = pairCx + Math.cos(pairAngle) * pairDist;
+  const p1y = pairCy + Math.sin(pairAngle) * pairDist;
+  ctx.fillStyle = colors[0]; ctx.globalAlpha = 0.15;
+  ctx.beginPath(); ctx.arc(p1x, p1y, 16, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = colors[0]; ctx.globalAlpha = 0.5; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(p1x, p1y, 16, 0, Math.PI * 2); ctx.stroke();
+
+  // Orb 2 (E - major 3rd, consonant)
+  const p2x = pairCx - Math.cos(pairAngle) * pairDist;
+  const p2y = pairCy - Math.sin(pairAngle) * pairDist;
+  ctx.fillStyle = colors[2]; ctx.globalAlpha = 0.15;
+  ctx.beginPath(); ctx.arc(p2x, p2y, 14, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = colors[2]; ctx.globalAlpha = 0.5; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(p2x, p2y, 14, 0, Math.PI * 2); ctx.stroke();
+
+  // Attraction line
+  ctx.globalAlpha = 0.08;
+  ctx.strokeStyle = BONE;
+  ctx.lineWidth = 0.5;
+  ctx.beginPath(); ctx.moveTo(p1x, p1y); ctx.lineTo(p2x, p2y); ctx.stroke();
+
+  // Dissonant pair (pushing apart)
+  const repCx = w * 0.65, repCy = h * 0.55;
+  const repDist = 55 + 15 * Math.sin(t * 2.0); // Vibrating apart
+
+  const r1x = repCx - repDist * 0.5;
+  const r1y = repCy + Math.sin(t * 3) * 5;
+  ctx.fillStyle = colors[3]; ctx.globalAlpha = 0.15;
+  ctx.beginPath(); ctx.arc(r1x, r1y, 15, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = colors[3]; ctx.globalAlpha = 0.5; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(r1x, r1y, 15, 0, Math.PI * 2); ctx.stroke();
+
+  const r2x = repCx + repDist * 0.5;
+  const r2y = repCy - Math.sin(t * 3) * 5;
+  ctx.fillStyle = colors[5]; ctx.globalAlpha = 0.15;
+  ctx.beginPath(); ctx.arc(r2x, r2y, 13, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = colors[5]; ctx.globalAlpha = 0.5; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(r2x, r2y, 13, 0, Math.PI * 2); ctx.stroke();
+
+  // Repulsion indicator (zigzag)
+  ctx.globalAlpha = 0.08;
+  ctx.strokeStyle = BITTER;
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  const midRx = (r1x + r2x) / 2, midRy = (r1y + r2y) / 2;
+  for (let i = 0; i < 5; i++) {
+    const px = r1x + (r2x - r1x) * (i / 5);
+    const py = midRy + (i % 2 === 0 ? -4 : 4);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  // Labels
+  ctx.globalAlpha = 0.08;
+  ctx.fillStyle = DUN;
+  ctx.font = '8px DM Sans';
+  ctx.fillText('consonant (M3)', pairCx - 30, pairCy + 45);
+  ctx.fillText('dissonant (tritone)', repCx - 35, repCy + 45);
+
+  ctx.globalAlpha = 1;
+}
+
+function drawFreezeSketch(ctx, w, h, t) {
+  ctx.clearRect(0, 0, w, h);
+  const colors = Object.values(NOTE_COLORS);
+  const frozen = Math.sin(t * 0.4) > 0.2; // Oscillate between frozen/unfrozen
+  const freezeT = Math.max(0, Math.sin(t * 0.4) - 0.2) / 0.8;
+
+  // Orbs
+  const orbs = [
+    { x: 0.25, y: 0.3, vx: 1.2, vy: 0.8 },
+    { x: 0.6, y: 0.25, vx: -0.8, vy: 1.0 },
+    { x: 0.4, y: 0.6, vx: 0.5, vy: -0.9 },
+    { x: 0.75, y: 0.5, vx: -1.1, vy: -0.5 },
+    { x: 0.3, y: 0.75, vx: 0.9, vy: 0.3 },
+    { x: 0.55, y: 0.45, vx: -0.4, vy: 1.2 },
+    { x: 0.15, y: 0.5, vx: 0.7, vy: -0.7 },
+  ];
+
+  orbs.forEach((orb, i) => {
+    let x, y;
+    if (frozen) {
+      // Frozen position
+      x = orb.x * w;
+      y = orb.y * h;
+    } else {
+      // Drifting
+      x = orb.x * w + Math.sin(t * 0.5 + i * 2) * 20;
+      y = orb.y * h + Math.cos(t * 0.4 + i * 1.5) * 15;
+    }
+
+    const r = 12 + 4 * Math.sin(i);
+
+    // Crystalline glow when frozen
+    if (frozen) {
+      ctx.strokeStyle = BONE;
+      ctx.globalAlpha = 0.08 + 0.04 * Math.sin(t * 3 + i);
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(x, y, r + 4, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.globalAlpha = frozen ? 0.2 : (0.12 + 0.05 * Math.sin(t * 0.6 + i));
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+
+    ctx.strokeStyle = colors[i % colors.length];
+    ctx.globalAlpha = frozen ? 0.6 : (0.35 + 0.15 * Math.sin(t * 0.5 + i));
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+  });
+
+  // Freeze/release indicator
+  ctx.globalAlpha = 0.12;
+  ctx.fillStyle = frozen ? BONE : BRASS;
+  ctx.font = '10px DM Sans';
+  ctx.textAlign = 'center';
+  ctx.fillText(frozen ? 'FROZEN' : 'PLAYING', w/2, h - 20);
+  ctx.textAlign = 'left';
+
+  // Silence lines when frozen
+  if (frozen) {
+    ctx.globalAlpha = 0.03;
+    ctx.strokeStyle = BONE;
+    ctx.lineWidth = 0.5;
+    for (let y = 30; y < h - 30; y += 15) {
+      ctx.beginPath();
+      ctx.moveTo(20, y);
+      ctx.lineTo(w - 20, y);
+      ctx.stroke();
+    }
+  }
+
+  ctx.globalAlpha = 1;
+}
+
+function drawRainSketch(ctx, w, h, t) {
+  ctx.clearRect(0, 0, w, h);
+  const colors = Object.values(NOTE_COLORS);
+
+  // Rain drops falling
+  const density = 25;
+  const angle = Math.sin(t * 0.3) * 0.15; // Slight wind
+
+  for (let i = 0; i < density; i++) {
+    const seed = i * 137.508;
+    const x0 = (Math.sin(seed) * 0.5 + 0.5) * w;
+    const fallSpeed = 0.3 + (Math.sin(seed * 0.7) * 0.5 + 0.5) * 0.7;
+    const phase = (t * fallSpeed + Math.sin(seed) * 5) % 1;
+    const x = x0 + phase * Math.tan(angle) * h;
+    const y = phase * h;
+    const r = 5 + 4 * (Math.sin(seed * 1.3) * 0.5 + 0.5);
+    const ci = Math.floor(Math.abs(Math.sin(seed * 2.1)) * colors.length);
+
+    ctx.fillStyle = colors[ci];
+    ctx.globalAlpha = 0.1 + 0.08 * (1 - phase); // Fade as they fall
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = colors[ci];
+    ctx.globalAlpha = 0.3 + 0.2 * (1 - phase);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Splash at bottom
+    if (phase > 0.9) {
+      const splash = (phase - 0.9) / 0.1;
+      ctx.globalAlpha = 0.08 * (1 - splash);
+      ctx.strokeStyle = colors[ci];
+      ctx.lineWidth = 0.5;
+      ctx.beginPath();
+      ctx.arc(x, h - 5, r + splash * 20, 0, Math.PI);
+      ctx.stroke();
+    }
+  }
+
+  // "Puddle" at bottom — accumulated notes
+  ctx.globalAlpha = 0.03;
+  ctx.fillStyle = BLUE;
+  ctx.fillRect(0, h - 12, w, 12);
+
+  // Density indicator
+  ctx.globalAlpha = 0.08;
+  ctx.fillStyle = DUN;
+  ctx.font = '8px DM Sans';
+  ctx.fillText('drizzle', 15, 18);
+  ctx.textAlign = 'right';
+  ctx.fillText('downpour', w - 15, 18);
+  ctx.textAlign = 'left';
+
+  ctx.globalAlpha = 1;
+}
+
+// ─── CARD RENDERING ───
+
+function renderCard(idea, index) {
+  const card = document.createElement('div');
+  card.className = 'idea-card';
+  card.id = `card-${idea.id}`;
+  card.innerHTML = `
+    <div class="idea-content">
+      <div>
+        <div class="idea-meta">
+          <span class="idea-section-badge">Section ${idea.section}</span>
+          <div class="idea-tags">
+            ${idea.tags.map(t => `<span class="idea-tag">${t}</span>`).join('')}
+            ${idea.jazzTags.map(t => `<span class="idea-tag jazz">${t}</span>`).join('')}
+          </div>
+        </div>
+        <h2 class="idea-title">${idea.title}</h2>
+        <p class="idea-subtitle">${idea.subtitle}</p>
+        <p class="idea-description">${idea.description}</p>
+        <div class="idea-music-theory">
+          <div class="idea-music-theory-label">Jazz Theory</div>
+          <p>${idea.musicTheory}</p>
+        </div>
+        <div class="idea-reuse">
+          <div class="idea-reuse-label">What We Reuse from Section A</div>
+          <p>${idea.reuse}</p>
+        </div>
+        <div class="idea-interactions">
+          <div class="idea-interactions-label">Interactions</div>
+          <div class="idea-interaction-list">
+            ${idea.interactions.map(i => `<span class="interaction-chip">${i}</span>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="idea-actions">
+        <button class="btn btn-approve" onclick="approveIdea('${idea.id}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          Approve
+        </button>
+        <button class="btn btn-pass" onclick="passIdea('${idea.id}')">Pass</button>
+        <button class="btn btn-undo" onclick="undoIdea('${idea.id}')">Undo</button>
+        <span class="approved-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          Approved
+        </span>
+      </div>
+    </div>
+    <div class="idea-sketch">
+      <canvas class="sketch-canvas" id="sketch-${idea.id}"></canvas>
+    </div>
+  `;
+  return card;
+}
+
+function initSketches() {
+  IDEAS.forEach(idea => {
+    const canvas = document.getElementById(`sketch-${idea.id}`);
+    if (!canvas) return;
+    const parent = canvas.parentElement;
+    const resize = () => {
+      canvas.width = parent.offsetWidth * devicePixelRatio;
+      canvas.height = parent.offsetHeight * devicePixelRatio;
+      canvas.style.width = parent.offsetWidth + 'px';
+      canvas.style.height = parent.offsetHeight + 'px';
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    const ctx = canvas.getContext('2d');
+    let startTime = performance.now();
+
+    function animate() {
+      const elapsed = (performance.now() - startTime) / 1000;
+      ctx.save();
+      ctx.scale(devicePixelRatio, devicePixelRatio);
+      idea.sketch(ctx, parent.offsetWidth, parent.offsetHeight, elapsed);
+      ctx.restore();
+      requestAnimationFrame(animate);
+    }
+    animate();
+  });
+}
+
+// ─── STATE ───
+
+const approvedSet = new Set();
+
+function approveIdea(id) {
+  approvedSet.add(id);
+  document.getElementById(`card-${id}`).classList.add('approved');
+  document.getElementById(`card-${id}`).classList.remove('passed');
+  updateCount();
+}
+
+function passIdea(id) {
+  approvedSet.delete(id);
+  document.getElementById(`card-${id}`).classList.add('passed');
+  document.getElementById(`card-${id}`).classList.remove('approved');
+  updateCount();
+}
+
+function undoIdea(id) {
+  approvedSet.delete(id);
+  const card = document.getElementById(`card-${id}`);
+  card.classList.remove('approved', 'passed');
+  updateCount();
+}
+
+function updateCount() {
+  const n = approvedSet.size;
+  document.getElementById('approvedNum').textContent = n;
+  const countEl = document.getElementById('approvedCount');
+  const copyBtn = document.getElementById('copyAllBtn');
+  countEl.classList.toggle('has-items', n > 0);
+  copyBtn.classList.toggle('visible', n > 0);
+  copyBtn.classList.remove('copied');
+  copyBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copy All to Clipboard`;
+}
+
+function copyApproved() {
+  const lines = [];
+  lines.push('## Collision Changes — Approved Sections\n');
+  lines.push('Section A (Collision Changes) is live. These are the approved additional sections:\n');
+  IDEAS.filter(i => approvedSet.has(i.id)).forEach(idea => {
+    lines.push(`### Section ${idea.section}: ${idea.title}`);
+    lines.push(`**${idea.subtitle}**\n`);
+    lines.push(idea.description + '\n');
+    lines.push(`**Jazz Theory:** ${idea.musicTheory}\n`);
+    lines.push(`**Reuse from Section A:** ${idea.reuse}\n`);
+    lines.push(`**Interactions:** ${idea.interactions.join(' · ')}\n`);
+    lines.push(`**Tags:** ${[...idea.tags, ...idea.jazzTags].join(', ')}\n`);
+    lines.push('---\n');
+  });
+  navigator.clipboard.writeText(lines.join('\n')).then(() => {
+    const btn = document.getElementById('copyAllBtn');
+    btn.classList.add('copied');
+    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
+  });
+}
+
+// ─── INIT ───
+
+const grid = document.getElementById('ideasGrid');
+IDEAS.forEach((idea, i) => grid.appendChild(renderCard(idea, i)));
+initSketches();
+</script>
+</body>
+</html>

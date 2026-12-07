@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juanemo — Experiment Ideas R3: Visual Jazz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gunmetal: #1F2627;
+    --bone: #EBE2D6;
+    --bittersweet: #F25C54;
+    --dun: #D6C5AB;
+    --outer-space: #364245;
+    --keyline: rgba(214, 197, 171, 0.08);
+    --keyline-light: rgba(214, 197, 171, 0.12);
+    /* Jazz accent palette */
+    --blue-note: #5B8CA1;
+    --brass: #C4964A;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html {
+    background: var(--gunmetal);
+    color: var(--dun);
+    font-family: 'DM Sans', sans-serif;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(214,197,171,0.15) transparent;
+  }
+
+  body { min-height: 100vh; -webkit-font-smoothing: antialiased; }
+
+  .header {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--gunmetal);
+    border-bottom: 1px solid var(--keyline);
+    padding: 20px clamp(24px, 5vw, 80px);
+    display: flex; align-items: center; justify-content: space-between;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  .header-left { display: flex; align-items: baseline; gap: 14px; }
+  .header-logo {
+    font-family: 'Roboto Flex', sans-serif;
+    font-variation-settings: 'wdth' 85, 'wght' 600, 'opsz' 24;
+    font-size: 18px; color: var(--dun); letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .header-phase {
+    font-size: 9px; font-weight: 500; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--bittersweet); opacity: 0.7;
+  }
+  .header-right { display: flex; align-items: center; gap: 16px; }
+  .approved-count {
+    font-size: 10px; font-weight: 500; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--dun); opacity: 0.3; transition: opacity 0.3s ease;
+  }
+  .approved-count.has-items { opacity: 0.7; }
+  .approved-count .num { color: var(--bittersweet); font-weight: 600; }
+  .copy-all-btn {
+    display: none; align-items: center; gap: 7px;
+    padding: 8px 18px; background: transparent;
+    border: 1px solid var(--bittersweet); border-radius: 3px;
+    color: var(--bittersweet); font-family: 'DM Sans', sans-serif;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; cursor: pointer; transition: all 0.25s ease;
+  }
+  .copy-all-btn.visible { display: flex; }
+  .copy-all-btn:hover { background: var(--bittersweet); color: var(--gunmetal); }
+  .copy-all-btn svg { width: 13px; height: 13px; }
+  .copy-all-btn.copied { border-color: rgba(214,197,171,0.3); color: var(--dun); background: transparent; }
+
+  .intro { padding: 80px clamp(24px, 5vw, 80px) 60px; max-width: 760px; }
+  .intro-number {
+    font-size: 9px; font-weight: 500; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--bittersweet); opacity: 0.6; margin-bottom: 20px;
+  }
+  .intro h1 {
+    font-family: 'Roboto Flex', sans-serif;
+    font-variation-settings: 'wdth' 120, 'wght' 300, 'opsz' 72;
+    font-size: clamp(36px, 5vw, 56px); color: var(--dun); line-height: 1.1; margin-bottom: 24px;
+  }
+  .intro p {
+    font-size: 14px; line-height: 1.8; color: var(--dun); opacity: 0.4; max-width: 560px;
+  }
+  .intro p em { color: var(--bittersweet); font-style: normal; opacity: 0.7; }
+
+  .ideas-grid {
+    padding: 0 0 120px;
+    display: flex; flex-direction: column; gap: 1px; background: var(--keyline);
+  }
+
+  .idea-card {
+    background: var(--gunmetal);
+    display: grid; grid-template-columns: 1fr 380px;
+    gap: 0; min-height: 480px; position: relative; transition: background 0.4s ease;
+  }
+  .idea-card:nth-child(even) { grid-template-columns: 380px 1fr; }
+  .idea-card:nth-child(even) .idea-sketch { order: -1; }
+  .idea-card.approved { background: rgba(31, 38, 39, 0.6); }
+  .idea-card.passed { opacity: 0.25; pointer-events: none; }
+
+  .idea-content {
+    padding: 48px 56px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+
+  .idea-meta { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+  .idea-number {
+    font-size: 9px; font-weight: 500; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--bittersweet); opacity: 0.7;
+  }
+  .idea-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .idea-tag {
+    font-size: 8px; font-weight: 500; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--dun); opacity: 0.25;
+    padding: 3px 8px; border: 1px solid var(--keyline-light); border-radius: 2px;
+  }
+  .idea-tag.jazz { color: var(--blue-note); border-color: rgba(91,140,161,0.2); opacity: 0.5; }
+
+  .idea-title {
+    font-family: 'Roboto Flex', sans-serif;
+    font-variation-settings: 'wdth' 110, 'wght' 400, 'opsz' 48;
+    font-size: clamp(24px, 2.5vw, 32px); color: var(--dun); line-height: 1.2; margin-bottom: 16px;
+  }
+  .idea-subtitle {
+    font-size: 11px; font-weight: 500; letter-spacing: 0.06em;
+    color: var(--dun); opacity: 0.35; text-transform: uppercase; margin-bottom: 20px;
+  }
+  .idea-description {
+    font-size: 13px; line-height: 1.75; color: var(--dun); opacity: 0.4;
+    max-width: 480px; margin-bottom: 20px;
+  }
+
+  .idea-music-theory {
+    margin-top: 8px; padding: 12px 16px;
+    background: rgba(91,140,161,0.04);
+    border-left: 2px solid rgba(91,140,161,0.2);
+    border-radius: 0 3px 3px 0;
+  }
+  .idea-music-theory-label {
+    font-size: 8px; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--blue-note); opacity: 0.6; margin-bottom: 4px;
+  }
+  .idea-music-theory p { font-size: 11px; line-height: 1.6; color: var(--dun); opacity: 0.35; }
+
+  .idea-ai-note {
+    margin-top: 12px; padding: 12px 16px;
+    background: rgba(242, 92, 84, 0.04);
+    border-left: 2px solid rgba(242, 92, 84, 0.2);
+    border-radius: 0 3px 3px 0;
+  }
+  .idea-ai-note-label {
+    font-size: 8px; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--bittersweet); opacity: 0.5; margin-bottom: 4px;
+  }
+  .idea-ai-note p { font-size: 11px; line-height: 1.6; color: var(--dun); opacity: 0.35; }
+
+  .idea-interactions { margin-top: 12px; }
+  .idea-interactions-label {
+    font-size: 8px; font-weight: 600; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--dun); opacity: 0.2; margin-bottom: 8px;
+  }
+  .idea-interaction-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .interaction-chip {
+    font-size: 10px; font-weight: 400; color: var(--dun); opacity: 0.3;
+    padding: 4px 10px; border: 1px solid var(--keyline-light); border-radius: 2px;
+  }
+
+  .idea-actions { display: flex; gap: 8px; margin-top: 32px; }
+  .btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 10px 22px; border: 1px solid var(--keyline-light); border-radius: 3px;
+    background: transparent; font-family: 'DM Sans', sans-serif;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; cursor: pointer; transition: all 0.25s ease;
+  }
+  .btn svg { width: 12px; height: 12px; }
+  .btn-approve { color: var(--bittersweet); border-color: rgba(242,92,84,0.25); }
+  .btn-approve:hover { background: var(--bittersweet); color: var(--gunmetal); border-color: var(--bittersweet); }
+  .btn-pass { color: var(--dun); opacity: 0.3; }
+  .btn-pass:hover { opacity: 0.6; border-color: rgba(214,197,171,0.25); }
+  .btn-undo { color: var(--dun); opacity: 0.4; border-color: rgba(214,197,171,0.15); }
+  .btn-undo:hover { opacity: 0.7; }
+  .idea-card.approved .idea-actions .btn-approve,
+  .idea-card.approved .idea-actions .btn-pass { display: none; }
+  .idea-card:not(.approved) .idea-actions .btn-undo { display: none; }
+  .approved-badge {
+    display: none; align-items: center; gap: 6px;
+    font-size: 9px; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--bittersweet); opacity: 0.7;
+  }
+  .approved-badge svg { width: 14px; height: 14px; }
+  .idea-card.approved .approved-badge { display: flex; }
+
+  .idea-sketch {
+    position: relative; background: rgba(214,197,171,0.015);
+    border-left: 1px solid var(--keyline);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; min-height: 480px;
+  }
+  .idea-card:nth-child(even) .idea-sketch { border-left: none; border-right: 1px solid var(--keyline); }
+  .sketch-canvas { width: 100%; height: 100%; position: absolute; inset: 0; }
+
+  @media (max-width: 900px) {
+    .idea-card, .idea-card:nth-child(even) { grid-template-columns: 1fr; }
+    .idea-card:nth-child(even) .idea-sketch { order: 0; }
+    .idea-sketch { min-height: 300px; border-left: none !important; border-right: none !important; border-top: 1px solid var(--keyline); }
+    .idea-content { padding: 32px 28px; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .idea-card { animation: fadeUp 0.5s ease both; }
+  .idea-card:nth-child(1) { animation-delay: 0.05s; }
+  .idea-card:nth-child(2) { animation-delay: 0.1s; }
+  .idea-card:nth-child(3) { animation-delay: 0.15s; }
+  .idea-card:nth-child(4) { animation-delay: 0.2s; }
+  .idea-card:nth-child(5) { animation-delay: 0.25s; }
+  .idea-card:nth-child(6) { animation-delay: 0.3s; }
+  .idea-card:nth-child(7) { animation-delay: 0.35s; }
+  .idea-card:nth-child(8) { animation-delay: 0.4s; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <span class="header-logo">Juanemo</span>
+    <span class="header-phase">Ideas — Round 3: Visual Jazz</span>
+  </div>
+  <div class="header-right">
+    <span class="approved-count" id="approvedCount"><span class="num" id="approvedNum">0</span> Approved</span>
+    <button class="copy-all-btn" id="copyAllBtn" onclick="copyApproved()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+      Copy All to Clipboard
+    </button>
+  </div>
+</header>
+
+<section class="intro">
+  <div class="intro-number">Round 3 — Visual Jazz</div>
+  <h1>Jazz, but you can see it</h1>
+  <p>Jazz isn't just sound — it's <em>tension and release</em>, <em>call and response</em>, <em>swing and space</em>. These experiments translate jazz harmony, rhythm, and improvisation into visual-interactive pieces. Every interaction creates music. Every visual IS the music. Tone.js handles synthesis, your hands handle the soul.</p>
+</section>
+
+<div class="ideas-grid" id="ideasGrid"></div>
+
+<script>
+const BITTER = '#F25C54';
+const DUN = '#D6C5AB';
+const BLUE = '#5B8CA1';
+const BRASS = '#C4964A';
+
+const IDEAS = [
+  {
+    id: 'collision-changes',
+    number: '17',
+    title: 'Collision Changes',
+    subtitle: 'Orbiting notes collide through chord progressions',
+    description: 'Glowing orbs float in space — each one is a note in a jazz chord. They drift on soft physics: gravity, inertia, gentle attraction. When two orbs collide, both notes sound simultaneously — a dyad rings out with velocity-based dynamics. Soft collision = piano, hard collision = forte. The chord changes automatically on a classic ii-V-I-IV progression, so the orbs retune themselves every 4 bars. Tilt your phone to shift gravity and steer collisions. On desktop, your cursor is a gravitational well that pulls orbs toward it. The more collisions you cause, the denser the harmony gets — you\'re conducting a combo by controlling physics.',
+    tags: ['Tone.js', 'Physics', 'Gyroscope'],
+    jazzTags: ['ii-V-I', 'Chord Voicings', 'Dynamics'],
+    musicTheory: 'The chord progression is the backbone of jazz harmony. ii-V-I (Dm7 → G7 → Cmaj7) creates natural tension and resolution. Each orb is tuned to a chord tone or extension (root, 3rd, 5th, 7th, 9th). When the progression advances, orbs smoothly retune — the 3rd of Dm7 (F) slides down to the 3rd of G7 (B), mimicking voice leading. Collision velocity maps to MIDI velocity (0–127), so the physics literally controls musical dynamics.',
+    aiNote: 'Claude analyzes the collision pattern in real-time: density, rhythmic regularity, which intervals are colliding most. It uses this to suggest the next chord in the progression — if you\'re creating lots of tritone collisions, it might push to a dominant 7th; if things are consonant, it extends to a maj9. Claude is the bandleader reading the room.',
+    interactions: ['Tilt phone to shift gravity', 'Cursor attracts orbs on desktop', 'Tap to spawn new orbs', 'Watch chord changes cycle'],
+    sketch: drawCollisionSketch,
+  },
+  {
+    id: 'walking-bass-draw',
+    number: '18',
+    title: 'Walking Line',
+    subtitle: 'Draw a bass line with your finger',
+    description: 'The screen is a staff — height is pitch, left-to-right is time. Draw a line with your finger or mouse and you hear it as a walking bass. The curve of your line becomes the melodic contour: draw upward for ascending runs, dip down for low thumps, make sharp angles for chromatic approach notes. The speed you draw controls tempo. Once your bass line loops, Claude adds piano comping above it — shell voicings (3rd and 7th) that follow the implied harmony of your line. Tap the screen to add rhythmic kicks. The result is a visual score that plays — your drawing IS the music.',
+    tags: ['Tone.js', 'Canvas Drawing', 'Claude API'],
+    jazzTags: ['Walking Bass', 'Comping', 'Shell Voicings'],
+    musicTheory: 'A walking bass line is the engine of a jazz rhythm section — steady quarter notes that outline chord tones and connect them with passing tones and chromatic approaches. The vertical position maps to a two-octave range (E1–E3). Sharp angles between points create half-step approaches (the "walk up" to the next chord tone), which is the defining characteristic of the walking bass sound. Claude detects the implied harmony from chord-tone landings on strong beats and voices piano shells accordingly.',
+    aiNote: 'Claude receives your drawn path as a series of pitch/time points. It identifies which notes fall on strong beats (1 and 3) and infers the chord progression from those anchors — landing on E and G on beats 1 and 3 implies Cmaj7. It then generates piano comping as Tone.js chord events: Freddie Green-style shells (root + 7th, or 3rd + 7th) with jazz rhythm (anticipations on the "and" of beat 4). The comping style adapts — sparse if your bass is busy, denser if you leave space.',
+    interactions: ['Draw a bass line with finger/mouse', 'Hear it loop as walking bass', 'Tap to add rhythmic accents', 'Claude adds piano comping above'],
+    sketch: drawWalkingBassSketch,
+  },
+  {
+    id: 'swing-pendulums',
+    number: '19',
+    title: 'Swing Pendulums',
+    subtitle: 'Physics creates swing feel from gravity',
+    description: 'A row of pendulums hangs from the top of the screen — each tuned to a note in a jazz scale (Dorian, Mixolydian, or Blues). Different lengths mean different periods: shorter pendulums swing faster (eighth notes), longer ones swing slower (half notes). When a pendulum crosses the center line, its note sounds. The magic: because pendulum periods are irrational ratios, the rhythm never exactly repeats — it creates natural swing and polyrhythm that FEELS like jazz time. Drag a pendulum to set it in motion. Add or remove pendulums to change the density. Tilt your phone to shift the axis of gravity and completely change the swing pattern.',
+    tags: ['Tone.js', 'Physics', 'Gyroscope'],
+    jazzTags: ['Swing', 'Polyrhythm', 'Dorian Mode'],
+    musicTheory: 'Swing is the uneven subdivision of the beat — roughly 2:1 long-short instead of even eighth notes. Real pendulums create this naturally because their periods depend on length (T = 2π√(L/g)). A pendulum 4x longer swings at half the frequency — an octave relationship. But intermediate lengths create irrational frequency ratios that produce polyrhythms: 3-against-2, 5-against-4, patterns that drift in and out of alignment like musicians pushing and pulling time. The Dorian scale (D E F G A B C) is the default jazz minor tonality.',
+    aiNote: 'Claude listens to the emergent rhythm pattern and identifies when moments of alignment occur — all pendulums crossing center simultaneously creates a natural downbeat accent. It uses these alignment points as "bar lines" to structure the musical phrasing, adding a subtle bass note on alignment and letting the dissonance between pendulums build tension that resolves at the next alignment. Claude can also suggest pendulum lengths that would create specific polyrhythmic ratios (3:2, 4:3).',
+    interactions: ['Drag pendulums to start them', 'Add/remove pendulums', 'Tilt to shift gravity axis', 'Tap center line for accents'],
+    sketch: drawPendulumSketch,
+  },
+  {
+    id: 'call-response',
+    number: '20',
+    title: 'Call & Response',
+    subtitle: 'You play a phrase. Claude answers.',
+    description: 'The screen splits: your side and Claude\'s side. Tap, swipe, or draw on your half to play a melodic phrase — horizontal position is pitch, vertical swipe speed is rhythm, pressure (or swipe length) is dynamics. Your phrase appears as a visual gesture: a colored arc, a cluster of dots, a streak of light. Then Claude listens, pauses (the space matters), and responds with a musical answer on its half — harmonically related, rhythmically conversational, but never the same. The two phrases interweave visually, creating a duet painting. After 8 exchanges, you have a complete visual/musical conversation you can replay and save.',
+    tags: ['Tone.js', 'Claude API', 'Touch'],
+    jazzTags: ['Call & Response', 'Trading Fours', 'Phrasing'],
+    musicTheory: 'Call and response is the oldest musical conversation — one voice states a phrase, another answers. In jazz, this becomes "trading fours" (4-bar exchanges) or "trading eights." The response should acknowledge the call: if the call ends on a tension note (the 7th), the response should resolve it. If the call uses a rhythmic motif, the response can invert or develop it. The space between call and response — the breath — is as important as the notes. Claude must honor the silence.',
+    aiNote: 'Claude receives your gesture as a melodic/rhythmic transcription: pitch sequence, durations, and dynamics. It analyzes the phrase\'s musical DNA — is it a question (ending on an unstable tone)? A statement (landing on the root)? Rhythmically dense or spacious? Then it generates a response that maintains musical conversation: answering questions with resolution, contrasting busy phrases with space, developing rhythmic motifs. The response is harmonically correct over the current chord but emotionally responsive to YOUR musical personality.',
+    interactions: ['Tap/swipe to play a phrase', 'Watch Claude\'s visual response', 'Build an 8-exchange conversation', 'Replay and save the duet'],
+    sketch: drawCallResponseSketch,
+  },
+  {
+    id: 'blue-notes',
+    number: '21',
+    title: 'Blue Notes',
+    subtitle: 'Bend pitch between the cracks of the piano',
+    description: 'The blues lives in the notes between the notes — the bent 3rd, the cry of the flatted 5th, the quarter-tone that no piano can play. This experiment gives you those notes. A single glowing note hangs in space. Drag it and the pitch bends continuously — not snapping to semitones, but sliding through the microtonal space between. Move slowly and hear the note "moan." Move fast and it "wails." The visual bends with the sound: the orb stretches, distorts, trails ghost-images of where it\'s been. A rhythm section plays underneath — simple 12-bar blues. Your one bent note is the entire solo. Sometimes one note is enough.',
+    tags: ['Tone.js', 'Touch/Mouse', 'Web Audio'],
+    jazzTags: ['Blue Notes', 'Microtonal', '12-Bar Blues'],
+    musicTheory: 'Blue notes are the soul of the blues — pitches that sit between the tempered scale, typically the flatted 3rd (between Eb and E in the key of C), the flatted 5th (between F# and G), and the flatted 7th. These notes carry emotional weight BECAUSE they\'re unstable — they don\'t belong to the Western scale, they exist in the cracks. Continuous pitch control (portamento) via touch position enables true microtonal expression. The backing 12-bar blues (I-I-I-I / IV-IV-I-I / V-IV-I-V) provides the harmonic context that makes the bends meaningful.',
+    aiNote: 'Claude doesn\'t generate music here — it generates visual feedback. It analyzes the pitch in real-time and identifies when you hit a "blue zone" (those microtonal sweet spots between scale degrees). When you do, the visual intensifies: more glow, more distortion, more trail. Claude also provides poetic overlays: "That\'s the cry" when you hit the bent 3rd, "That\'s the moan" on the flatted 5th. It teaches you to feel the blues by rewarding the right bends.',
+    interactions: ['Drag the note to bend pitch', 'Slow = moan, fast = wail', 'Find the blue zones', 'Play over 12-bar changes'],
+    sketch: drawBlueNoteSketch,
+  },
+  {
+    id: 'rhythm-section',
+    number: '22',
+    title: 'The Rhythm Section',
+    subtitle: 'Conduct a quartet with your body',
+    description: 'Four musicians. Four quadrants. Piano (top-left), bass (bottom-left), drums (bottom-right), horn (top-right). Move your cursor or finger into a quadrant and that instrument plays louder and more actively. Move to the center and everyone drops to a whisper. Stay still and the band breathes. Move fast and the energy peaks. You\'re not playing notes — you\'re conducting dynamics, density, and feel. The quartet responds like real musicians: they listen to each other, trade the spotlight, and create space. On mobile, tilt to move the focal point. It\'s the feeling of standing in front of a band and knowing they\'re following you.',
+    tags: ['Tone.js', 'Gyroscope', 'Spatial'],
+    jazzTags: ['Dynamics', 'Ensemble', 'Space'],
+    musicTheory: 'A jazz rhythm section is a conversation, not four independent parts. The pianist comps around the bass, the drummer responds to the horn, everyone breathes together. The dynamic range of jazz — from a whispered brush pattern to a crashing ride cymbal — is what gives it emotional depth. Proximity-based mixing mimics how a listener experiences a live quartet: walk toward the piano and it fills your ears, step back and the ensemble blends. The musicians\' individual behaviors follow jazz interaction rules: when the horn is soloing (quadrant active), the piano simplifies comping, the bass walks steadier, and the drums increase ride cymbal presence.',
+    aiNote: 'Claude orchestrates the ensemble behavior: it watches which quadrant is active and for how long, and adjusts each instrument\'s part accordingly. If you focus on piano, Claude thins the drums to brushes and drops the bass to half notes — creating "piano trio" texture. If you move quickly between all four, Claude increases the collective intensity. Claude also triggers musical events: after 32 bars focused on one instrument, it suggests a "handoff" — a musical cue that transitions the spotlight to another player, mimicking how real jazz musicians trade solos.',
+    interactions: ['Move cursor/finger between quadrants', 'Control dynamics by proximity', 'Tilt phone to steer on mobile', 'Stay still for space and breath'],
+    sketch: drawRhythmSectionSketch,
+  },
+  {
+    id: 'chord-pool',
+    number: '23',
+    title: 'Chord Pool',
+    subtitle: 'Drop notes into water and hear harmony ripple',
+    description: 'A dark pool of water. Tap anywhere to drop a note — it splashes and rings, sending ripples outward. Where ripples from different notes intersect, you hear the interval between them. Two notes a perfect fifth apart create warm, consonant intersections. A tritone apart, the intersections buzz with tension. Drop three notes and you have a chord — the ripple pattern shows the voicing. Drop a cluster and listen to it spread into an arpeggio as ripples arrive at different times. The physics of wave interference IS the physics of harmony — this experiment makes that literal. The pool fades slowly, so the harmony evolves as old notes decay and new ones arrive.',
+    tags: ['Tone.js', 'Canvas', 'Touch'],
+    jazzTags: ['Harmony', 'Voicings', 'Intervals'],
+    musicTheory: 'Harmony is literally wave interference — two frequencies combining to create beating patterns that our ears perceive as consonance or dissonance. A perfect 5th (3:2 ratio) creates smooth, periodic interference. A minor 2nd (16:15) creates rapid beating that sounds tense. This experiment makes that physics visible: ripple interference patterns mirror the actual acoustic waveforms. Jazz voicings spread notes across registers — drop a root low, the 7th in the middle, the 3rd high — and the ripple pattern shows the openness of the voicing. Close voicings (notes near each other) create dense, overlapping ripples — just like the dense harmony of Bill Evans.',
+    aiNote: 'Claude watches the notes you drop and identifies the emerging chord quality (major 7th? dominant? diminished?). It suggests the next note that would create a specific jazz harmony: "Drop one here for a Coltrane chord" (adding a #11). When the current chord fully decays, Claude can suggest a resolution: "That dominant wants to go here" — pointing to where you should drop the tonic. It teaches jazz harmony through spatial intuition, not theory notation.',
+    interactions: ['Tap to drop notes in the pool', 'Watch ripple interference = harmony', 'Hear intervals where ripples cross', 'Claude suggests next notes'],
+    sketch: drawChordPoolSketch,
+  },
+  {
+    id: 'solo-painter',
+    number: '24',
+    title: 'Solo Painter',
+    subtitle: 'Improvise a solo as a brushstroke',
+    description: 'You are the soloist. A backing track plays — Rhodes piano, upright bass, brushed drums — a standard like Autumn Leaves or Blue Bossa. Your finger or mouse is the paintbrush and the instrument simultaneously. Horizontal movement = pitch (across the scale). Speed of movement = rhythm (fast = sixteenth notes, slow = whole notes). Pressure or vertical position = dynamics. Draw across the canvas and you\'re painting AND playing a solo. Long sweeping arcs create legato lines. Sharp zigzags create bebop runs. Stillness is rest — the most important note in jazz. Your solo builds a painting that IS the music: you can see exactly where you rushed, where you breathed, where you went for it.',
+    tags: ['Tone.js', 'Canvas', 'Touch/Mouse'],
+    jazzTags: ['Improvisation', 'Bebop', 'Legato'],
+    musicTheory: 'Jazz improvisation is melody creation in real-time over a harmonic structure. The backing track provides the chord changes — the soloist navigates them. Horizontal pitch mapping uses the chord scale for the current chord (Dorian over m7, Mixolydian over dom7, Ionian over maj7), so any horizontal position sounds "inside." Moving fast through small intervals creates bebop-style eighth-note lines. Leaping across the screen creates wider intervals — the kind of angular melody Thelonious Monk loved. Rests — moments of silence in a solo — are what make the phrases breathe. The painting makes the structure visible: dense areas are busy passages, empty space is musical rest.',
+    aiNote: 'Claude listens to your solo as it develops and provides two things: (1) Real-time visual feedback showing the current chord scale highlighted on screen so you can target specific intervals. (2) After the solo, Claude generates a "solo analysis" — identifying the motifs you repeated (jazz musicians develop ideas), the tension/resolution moments (playing outside then coming back in), and the overall arc. It\'s like having a jazz teacher watch your improvisation and give feedback on the structure, not just the notes.',
+    interactions: ['Draw to play a solo', 'Horizontal = pitch, speed = rhythm', 'Paint builds as you play', 'Claude analyzes solo structure after'],
+    sketch: drawSoloPainterSketch,
+  },
+];
+
+const grid = document.getElementById('ideasGrid');
+
+IDEAS.forEach((idea) => {
+  const card = document.createElement('div');
+  card.className = 'idea-card';
+  card.id = `card-${idea.id}`;
+  card.dataset.id = idea.id;
+
+  const allTags = [
+    ...idea.tags.map(t => `<span class="idea-tag">${t}</span>`),
+    ...idea.jazzTags.map(t => `<span class="idea-tag jazz">${t}</span>`)
+  ].join('');
+
+  card.innerHTML = `
+    <div class="idea-content">
+      <div class="idea-top">
+        <div class="idea-meta">
+          <span class="idea-number">${idea.number}</span>
+          <div class="idea-tags">${allTags}</div>
+        </div>
+        <h2 class="idea-title">${idea.title}</h2>
+        <div class="idea-subtitle">${idea.subtitle}</div>
+        <p class="idea-description">${idea.description}</p>
+        <div class="idea-music-theory">
+          <div class="idea-music-theory-label">Jazz Theory</div>
+          <p>${idea.musicTheory}</p>
+        </div>
+        <div class="idea-ai-note">
+          <div class="idea-ai-note-label">AI Role</div>
+          <p>${idea.aiNote}</p>
+        </div>
+        <div class="idea-interactions">
+          <div class="idea-interactions-label">Interactions</div>
+          <div class="idea-interaction-list">${idea.interactions.map(i => `<span class="interaction-chip">${i}</span>`).join('')}</div>
+        </div>
+      </div>
+      <div class="idea-actions">
+        <button class="btn btn-approve" onclick="approve('${idea.id}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Approve
+        </button>
+        <button class="btn btn-pass" onclick="pass('${idea.id}')">Pass</button>
+        <button class="btn btn-undo" onclick="undo('${idea.id}')">Undo</button>
+        <div class="approved-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Approved
+        </div>
+      </div>
+    </div>
+    <div class="idea-sketch"><canvas class="sketch-canvas" id="sketch-${idea.id}"></canvas></div>
+  `;
+  grid.appendChild(card);
+});
+
+requestAnimationFrame(() => {
+  IDEAS.forEach(idea => {
+    const canvas = document.getElementById(`sketch-${idea.id}`);
+    if (canvas && idea.sketch) { initCanvas(canvas); idea.sketch(canvas); }
+  });
+});
+
+function initCanvas(canvas) {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
+  canvas.style.width = rect.width + 'px'; canvas.style.height = rect.height + 'px';
+  const ctx = canvas.getContext('2d'); ctx.scale(dpr, dpr);
+}
+
+const approved = new Set();
+function approve(id) { approved.add(id); document.getElementById(`card-${id}`).classList.add('approved'); document.getElementById(`card-${id}`).classList.remove('passed'); updateCount(); }
+function pass(id) { approved.delete(id); document.getElementById(`card-${id}`).classList.add('passed'); document.getElementById(`card-${id}`).classList.remove('approved'); updateCount(); }
+function undo(id) { approved.delete(id); document.getElementById(`card-${id}`).classList.remove('approved','passed'); updateCount(); }
+function updateCount() {
+  const n = approved.size;
+  document.getElementById('approvedNum').textContent = n;
+  document.getElementById('approvedCount').classList.toggle('has-items', n > 0);
+  document.getElementById('copyAllBtn').classList.toggle('visible', n > 0);
+}
+function copyApproved() {
+  const items = IDEAS.filter(i => approved.has(i.id));
+  const text = items.map(i => `## ${i.number} — ${i.title}\n**${i.subtitle}**\n\n${i.description}\n\n**Jazz Theory:** ${i.musicTheory}\n\n**AI Role:** ${i.aiNote}\n\n**Interactions:** ${i.interactions.join(' · ')}\n**Tags:** ${[...i.tags, ...i.jazzTags].join(', ')}`).join('\n\n---\n\n');
+  const header = `# Juanemo — Approved Experiment Ideas (Round 3: Visual Jazz)\n_${items.length} experiment${items.length !== 1 ? 's' : ''} approved on ${new Date().toLocaleDateString()}_\n\n---\n\n`;
+  navigator.clipboard.writeText(header + text).then(() => {
+    const btn = document.getElementById('copyAllBtn');
+    btn.classList.add('copied');
+    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
+    setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copy All to Clipboard`; }, 2000);
+  });
+}
+
+// ─── SKETCH FUNCTIONS ───
+
+function drawCollisionSketch(canvas) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+
+  const orbs = [];
+  const notes = ['Dm7', 'F', 'A', 'C', 'E', 'G7', 'B', 'D'];
+  for (let i = 0; i < 8; i++) {
+    orbs.push({
+      x: w * (0.2 + Math.random() * 0.6),
+      y: h * (0.2 + Math.random() * 0.6),
+      vx: (Math.random() - 0.5) * 1.2,
+      vy: (Math.random() - 0.5) * 1.2,
+      r: 8 + Math.random() * 8,
+      note: notes[i],
+      flash: 0,
+    });
+  }
+
+  let frame = 0;
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    const t = frame * 0.01;
+
+    // Chord label
+    const chords = ['Dm7', 'G7', 'Cmaj7', 'Fmaj7'];
+    const chordIdx = Math.floor((t * 0.15) % 4);
+    ctx.font = '500 8px DM Sans';
+    ctx.fillStyle = `rgba(91,140,161,0.15)`;
+    ctx.textAlign = 'center';
+    ctx.fillText(chords[chordIdx], w / 2, 24);
+
+    orbs.forEach((o, i) => {
+      o.x += o.vx; o.y += o.vy;
+      // Gentle gravity toward center
+      o.vx += (w/2 - o.x) * 0.00008;
+      o.vy += (h/2 - o.y) * 0.00008;
+      // Walls
+      if (o.x < o.r || o.x > w - o.r) { o.vx *= -0.8; o.x = Math.max(o.r, Math.min(w - o.r, o.x)); }
+      if (o.y < o.r || o.y > h - o.r) { o.vy *= -0.8; o.y = Math.max(o.r, Math.min(h - o.r, o.y)); }
+
+      // Check collisions
+      orbs.forEach((o2, j) => {
+        if (j <= i) return;
+        const dx = o.x - o2.x, dy = o.y - o2.y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < o.r + o2.r) {
+          o.flash = 1; o2.flash = 1;
+          const nx = dx/dist, ny = dy/dist;
+          o.vx += nx * 0.5; o.vy += ny * 0.5;
+          o2.vx -= nx * 0.5; o2.vy -= ny * 0.5;
+        }
+      });
+
+      o.flash *= 0.92;
+
+      // Glow
+      const glow = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r * 3);
+      glow.addColorStop(0, `rgba(${o.flash > 0.3 ? '242,92,84' : '91,140,161'},${0.06 + o.flash * 0.12})`);
+      glow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(o.x, o.y, o.r * 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Core
+      ctx.beginPath();
+      ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+      ctx.fillStyle = o.flash > 0.3 ? `rgba(242,92,84,${0.3 + o.flash * 0.4})` : `rgba(91,140,161,${0.12 + o.flash * 0.1})`;
+      ctx.fill();
+    });
+
+    frame++;
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function drawWalkingBassSketch(canvas) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  let frame = 0;
+
+  // Pre-drawn bass line path
+  const points = [];
+  for (let i = 0; i < 32; i++) {
+    points.push({
+      x: (i / 31) * w,
+      y: h * (0.3 + Math.sin(i * 0.5) * 0.15 + Math.sin(i * 1.3) * 0.08 + (Math.random() - 0.5) * 0.05),
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    const t = frame * 0.008;
+
+    // Staff lines
+    for (let i = 0; i < 5; i++) {
+      const y = h * (0.2 + i * 0.15);
+      ctx.beginPath();
+      ctx.moveTo(20, y); ctx.lineTo(w - 20, y);
+      ctx.strokeStyle = 'rgba(214,197,171,0.03)';
+      ctx.lineWidth = 0.5;
+      ctx.stroke();
+    }
+
+    // Bass line
+    const playhead = ((t * 2) % 1) * w;
+
+    ctx.beginPath();
+    points.forEach((p, i) => {
+      i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
+    });
+    ctx.strokeStyle = 'rgba(91,140,161,0.15)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Active segment highlight
+    ctx.beginPath();
+    points.forEach((p, i) => {
+      if (p.x > playhead - 30 && p.x < playhead + 5) {
+        i === 0 || p.x <= playhead - 25 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
+      }
+    });
+    ctx.strokeStyle = `rgba(242,92,84,0.4)`;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Playhead
+    ctx.beginPath();
+    ctx.moveTo(playhead, h * 0.12);
+    ctx.lineTo(playhead, h * 0.88);
+    ctx.strokeStyle = 'rgba(242,92,84,0.1)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Comping chords (small blocks above)
+    const chordTimes = [0.1, 0.28, 0.35, 0.55, 0.62, 0.78, 0.9];
+    chordTimes.forEach(ct => {
+      const cx = ct * w;
+      const near = Math.abs(cx - playhead) < 20;
+      ctx.fillStyle = near ? 'rgba(196,150,74,0.2)' : 'rgba(196,150,74,0.06)';
+      ctx.fillRect(cx - 6, h * 0.15 - 8, 12, 6);
+      ctx.fillRect(cx - 4, h * 0.15 - 2, 8, 6);
+    });
+
+    // Labels
+    ctx.font = '500 7px DM Sans';
+    ctx.fillStyle = 'rgba(91,140,161,0.12)';
+    ctx.textAlign = 'left';
+    ctx.fillText('BASS', 20, h * 0.92);
+    ctx.fillStyle = 'rgba(196,150,74,0.12)';
+    ctx.fillText('COMPING', 20, h * 0.1);
+
+    frame++;
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function drawPendulumSketch(canvas) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  let frame = 0;
+
+  const pendulums = [];
+  const count = 7;
+  for (let i = 0; i < count; i++) {
+    const length = 60 + i * 30;
+    pendulums.push({
+      x: 60 + (i / (count-1)) * (w - 120),
+      length,
+      angle: (Math.random() - 0.5) * 0.8,
+      velocity: 0,
+      note: ['D', 'E', 'F', 'G', 'A', 'B', 'C'][i],
+      flash: 0,
+      lastSide: 0,
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    const gravity = 0.0004;
+
+    // Center line
+    ctx.beginPath();
+    ctx.moveTo(0, 30);
+    ctx.lineTo(w, 30);
+    ctx.strokeStyle = 'rgba(214,197,171,0.04)';
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+
+    // Trigger zone
+    ctx.beginPath();
+    const trigY = h * 0.55;
+    ctx.moveTo(30, trigY);
+    ctx.lineTo(w - 30, trigY);
+    ctx.strokeStyle = 'rgba(242,92,84,0.06)';
+    ctx.lineWidth = 0.5;
+    ctx.setLineDash([4, 6]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    pendulums.forEach(p => {
+      // Physics
+      const accel = -gravity / p.length * Math.sin(p.angle) * 10000;
+      p.velocity += accel;
+      p.velocity *= 0.999; // tiny damping
+      p.angle += p.velocity;
+
+      const bobX = p.x + Math.sin(p.angle) * p.length;
+      const bobY = 30 + Math.cos(p.angle) * p.length;
+
+      // Trigger detection
+      const side = p.angle > 0 ? 1 : -1;
+      if (side !== p.lastSide && p.lastSide !== 0) {
+        p.flash = 1;
+      }
+      p.lastSide = side;
+      p.flash *= 0.94;
+
+      // String
+      ctx.beginPath();
+      ctx.moveTo(p.x, 30);
+      ctx.lineTo(bobX, bobY);
+      ctx.strokeStyle = `rgba(214,197,171,${0.06 + p.flash * 0.1})`;
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+
+      // Bob glow
+      if (p.flash > 0.1) {
+        const glow = ctx.createRadialGradient(bobX, bobY, 0, bobX, bobY, 20);
+        glow.addColorStop(0, `rgba(242,92,84,${p.flash * 0.15})`);
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(bobX, bobY, 20, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Bob
+      ctx.beginPath();
+      ctx.arc(bobX, bobY, 4, 0, Math.PI * 2);
+      ctx.fillStyle = p.flash > 0.3 ? `rgba(242,92,84,${0.4 + p.flash * 0.4})` : `rgba(91,140,161,${0.15 + p.flash * 0.1})`;
+      ctx.fill();
+
+      // Note label
+      ctx.font = '500 7px DM Sans';
+      ctx.fillStyle = `rgba(214,197,171,${0.08 + p.flash * 0.15})`;
+      ctx.textAlign = 'center';
+      ctx.fillText(p.note, p.x, h - 15);
+    });
+
+    frame++;
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function drawCallResponseSketch(canvas) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  let frame = 0;
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    const t = frame * 0.012;
+
+    // Dividing line
+    ctx.beginPath();
+    ctx.moveTo(w / 2, 20); ctx.lineTo(w / 2, h - 20);
+    ctx.strokeStyle = 'rgba(214,197,171,0.04)';
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+
+    // Labels
+    ctx.font = '500 8px DM Sans';
+    ctx.fillStyle = 'rgba(242,92,84,0.12)';
+    ctx.textAlign = 'center';
+    ctx.fillText('YOU', w * 0.25, 24);
+    ctx.fillStyle = 'rgba(91,140,161,0.12)';
+    ctx.fillText('CLAUDE', w * 0.75, 24);
+
+    // Call phrases (left side)
+    const callPhase = (Math.sin(t * 0.4) + 1) / 2;
+
+    // Draw call arc
+    ctx.beginPath();
+    ctx.moveTo(w * 0.08, h * 0.35);
+    ctx.bezierCurveTo(
+      w * 0.15, h * (0.2 + callPhase * 0.1),
+      w * 0.3, h * (0.25 - callPhase * 0.08),
+      w * 0.42, h * 0.4
+    );
+    ctx.strokeStyle = `rgba(242,92,84,${0.1 + callPhase * 0.12})`;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Response arc (right side, delayed)
+    const respPhase = (Math.sin(t * 0.4 - 1.5) + 1) / 2;
+
+    ctx.beginPath();
+    ctx.moveTo(w * 0.58, h * 0.45);
+    ctx.bezierCurveTo(
+      w * 0.7, h * (0.3 + respPhase * 0.12),
+      w * 0.82, h * (0.35 - respPhase * 0.1),
+      w * 0.92, h * 0.5
+    );
+    ctx.strokeStyle = `rgba(91,140,161,${0.08 + respPhase * 0.1})`;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Second exchange (lower)
+    const call2 = (Math.sin(t * 0.4 - 3) + 1) / 2;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.1, h * 0.6);
+    ctx.bezierCurveTo(w * 0.2, h * (0.55 + call2 * 0.06), w * 0.35, h * (0.58 - call2 * 0.04), w * 0.45, h * 0.65);
+    ctx.strokeStyle = `rgba(242,92,84,${0.06 + call2 * 0.08})`;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    const resp2 = (Math.sin(t * 0.4 - 4.5) + 1) / 2;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.55, h * 0.68);
+    ctx.bezierCurveTo(w * 0.65, h * (0.62 + resp2 * 0.08), w * 0.8, h * (0.6 - resp2 * 0.06), w * 0.9, h * 0.72);
+    ctx.strokeStyle = `rgba(91,140,161,${0.05 + resp2 * 0.08})`;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Exchange counter
+    const exchange = Math.floor(((t * 0.15) % 8)) + 1;
+    ctx.font = '400 7px DM Sans';
+    ctx.fillStyle = 'rgba(214,197,171,0.08)';
+    ctx.textAlign = 'center';
+    ctx.fillText(`EXCHANGE ${exchange}/8`, w / 2, h - 18);
+
+    frame++;
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function drawBlueNoteSketch(canvas) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  let frame = 0;
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    const t = frame * 0.01;
+
+    // 12-bar structure indicators
+    const barWidth = (w - 60) / 12;
+    const chords = ['I','I','I','I','IV','IV','I','I','V','IV','I','V'];
+    const currentBar = Math.floor((t * 0.3) % 12);
+
+    for (let i = 0; i < 12; i++) {
+      const bx = 30 + i * barWidth;
+      ctx.fillStyle = i === currentBar ? 'rgba(242,92,84,0.06)' : 'rgba(0,0,0,0)';
+      ctx.fillRect(bx, h * 0.82, barWidth, 20);
+
+      ctx.font = '400 6px DM Sans';
+      ctx.fillStyle = i === currentBar ? 'rgba(242,92,84,0.25)' : 'rgba(214,197,171,0.06)';
+      ctx.textAlign = 'center';
+      ctx.fillText(chords[i], bx + barWidth / 2, h * 0.82 + 13);
+    }
+
+    // The one note — bent and alive
+    const bendX = w / 2 + Math.sin(t * 0.7) * 80;
+    const bendY = h * 0.4 + Math.sin(t * 1.1) * 40;
+    const bendAmount = Math.sin(t * 0.7);
+
+    // Trail (ghost images)
+    for (let trail = 5; trail >= 0; trail--) {
+      const trailT = t - trail * 0.04;
+      const tx = w / 2 + Math.sin(trailT * 0.7) * 80;
+      const ty = h * 0.4 + Math.sin(trailT * 1.1) * 40;
+      const alpha = (1 - trail / 5) * 0.06;
+
+      ctx.beginPath();
+      ctx.arc(tx, ty, 12 - trail, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(242,92,84,${alpha})`;
+      ctx.fill();
+    }
+
+    // Distortion / stretch effect
+    const stretch = 1 + Math.abs(bendAmount) * 0.4;
+    ctx.save();
+    ctx.translate(bendX, bendY);
+    ctx.scale(stretch, 1 / stretch);
+
+    // Main orb glow
+    const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 35);
+    glow.addColorStop(0, `rgba(242,92,84,${0.15 + Math.abs(bendAmount) * 0.15})`);
+    glow.addColorStop(0.5, `rgba(91,140,161,${0.04 + Math.abs(bendAmount) * 0.04})`);
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, 0, 35, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Core
+    ctx.beginPath();
+    ctx.arc(0, 0, 8, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(242,92,84,${0.4 + Math.abs(bendAmount) * 0.3})`;
+    ctx.fill();
+
+    ctx.restore();
+
+    // "Blue zone" indicator
+    if (Math.abs(bendAmount) > 0.7) {
+      ctx.font = 'italic 400 8px DM Sans';
+      ctx.fillStyle = `rgba(91,140,161,${(Math.abs(bendAmount) - 0.7) * 0.3})`;
+      ctx.textAlign = 'center';
+      ctx.fillText(bendAmount > 0 ? 'the cry' : 'the moan', bendX, bendY + 35);
+    }
+
+    frame++;
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function drawRhythmSectionSketch(canvas) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  let frame = 0;
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    const t = frame * 0.015;
+
+    // Quadrant dividers
+    ctx.beginPath();
+    ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h);
+    ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
+    ctx.strokeStyle = 'rgba(214,197,171,0.03)';
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+
+    // Roaming focus point
+    const fx = w * (0.5 + Math.sin(t * 0.3) * 0.35);
+    const fy = h * (0.5 + Math.sin(t * 0.4 + 1) * 0.35);
+
+    // Determine active quadrant
+    const quadrant = (fx < w/2 ? 0 : 1) + (fy < h/2 ? 0 : 2);
+
+    const instruments = [
+      { name: 'PIANO', x: w * 0.25, y: h * 0.25, color: BRASS },
+      { name: 'HORN', x: w * 0.75, y: h * 0.25, color: BITTER },
+      { name: 'BASS', x: w * 0.25, y: h * 0.75, color: BLUE },
+      { name: 'DRUMS', x: w * 0.75, y: h * 0.75, color: DUN },
+    ];
+
+    instruments.forEach((inst, i) => {
+      const isActive = i === quadrant;
+      const dist = Math.sqrt((fx - inst.x) ** 2 + (fy - inst.y) ** 2);
+      const proximity = Math.max(0, 1 - dist / (w * 0.5));
+
+      // Activity visualization
+      if (isActive) {
+        // Active pulse rings
+        for (let ring = 0; ring < 3; ring++) {
+          const ringR = 15 + ring * 18 + Math.sin(t * 3 + ring) * 5;
+          ctx.beginPath();
+          ctx.arc(inst.x, inst.y, ringR, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(${inst.color === BITTER ? '242,92,84' : inst.color === BLUE ? '91,140,161' : inst.color === BRASS ? '196,150,74' : '214,197,171'},${0.06 + proximity * 0.08 - ring * 0.02})`;
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
+
+        // Active "sound" particles
+        for (let p = 0; p < 5; p++) {
+          const angle = t * 2 + p * 1.25;
+          const pDist = 25 + Math.sin(t * 3 + p) * 10;
+          const px = inst.x + Math.cos(angle) * pDist;
+          const py = inst.y + Math.sin(angle) * pDist;
+          ctx.beginPath();
+          ctx.arc(px, py, 1.5, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${inst.color === BITTER ? '242,92,84' : inst.color === BLUE ? '91,140,161' : inst.color === BRASS ? '196,150,74' : '214,197,171'},${0.15 + proximity * 0.15})`;
+          ctx.fill();
+        }
+      }
+
+      // Instrument dot
+      ctx.beginPath();
+      ctx.arc(inst.x, inst.y, isActive ? 5 : 3, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${inst.color === BITTER ? '242,92,84' : inst.color === BLUE ? '91,140,161' : inst.color === BRASS ? '196,150,74' : '214,197,171'},${isActive ? 0.4 : 0.08})`;
+      ctx.fill();
+
+      // Label
+      ctx.font = '500 7px DM Sans';
+      ctx.fillStyle = `rgba(${inst.color === BITTER ? '242,92,84' : inst.color === BLUE ? '91,140,161' : inst.color === BRASS ? '196,150,74' : '214,197,171'},${isActive ? 0.2 : 0.06})`;
+      ctx.textAlign = 'center';
+      ctx.fillText(inst.name, inst.x, inst.y + 18);
+    });
+
+    // Focus point
+    ctx.beginPath();
+    ctx.arc(fx, fy, 3, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(214,197,171,0.15)';
+    ctx.fill();
+
+    frame++;
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function drawChordPoolSketch(canvas) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  let frame = 0;
+
+  const drops = [
+    { x: w * 0.3, y: h * 0.35, birth: 0, note: 'C' },
+    { x: w * 0.55, y: h * 0.45, birth: 60, note: 'E' },
+    { x: w * 0.7, y: h * 0.3, birth: 120, note: 'G' },
+    { x: w * 0.4, y: h * 0.6, birth: 200, note: 'B' },
+    { x: w * 0.65, y: h * 0.65, birth: 280, note: 'D' },
+  ];
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    frame++;
+
+    drops.forEach(d => {
+      const age = frame - d.birth;
+      if (age < 0) return;
+
+      // Concentric ripples
+      for (let r = 0; r < 4; r++) {
+        const rippleAge = age - r * 25;
+        if (rippleAge < 0) continue;
+        const radius = rippleAge * 0.8;
+        const opacity = Math.max(0, 0.12 - rippleAge * 0.0005) * (1 - r * 0.2);
+        if (opacity <= 0) continue;
+
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = r === 0 ? `rgba(91,140,161,${opacity})` : `rgba(214,197,171,${opacity * 0.6})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      // Center dot
+      const dotAlpha = Math.max(0, 0.3 - age * 0.001);
+      if (dotAlpha > 0) {
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, 3, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(91,140,161,${dotAlpha})`;
+        ctx.fill();
+
+        ctx.font = '500 7px DM Sans';
+        ctx.fillStyle = `rgba(214,197,171,${dotAlpha * 0.5})`;
+        ctx.textAlign = 'center';
+        ctx.fillText(d.note, d.x, d.y - 10);
+      }
+    });
+
+    // Intersection highlights
+    drops.forEach((d1, i) => {
+      drops.forEach((d2, j) => {
+        if (j <= i) return;
+        const age1 = frame - d1.birth;
+        const age2 = frame - d2.birth;
+        if (age1 < 0 || age2 < 0) return;
+
+        const dx = d1.x - d2.x, dy = d1.y - d2.y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        const r1 = age1 * 0.8, r2 = age2 * 0.8;
+
+        if (Math.abs(r1 + r2 - dist) < 30 || Math.abs(Math.abs(r1 - r2) - dist) < 30) {
+          // Approximate intersection point
+          const ratio = r1 / (r1 + r2);
+          const ix = d1.x + (d2.x - d1.x) * ratio;
+          const iy = d1.y + (d2.y - d1.y) * ratio;
+          const intAlpha = Math.max(0, 0.15 - Math.max(age1, age2) * 0.0004);
+
+          if (intAlpha > 0) {
+            ctx.beginPath();
+            ctx.arc(ix, iy, 4, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(242,92,84,${intAlpha})`;
+            ctx.fill();
+          }
+        }
+      });
+    });
+
+    // Loop drops
+    if (frame > 400) { frame = 0; }
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function drawSoloPainterSketch(canvas) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  let frame = 0;
+
+  // Pre-computed "solo" path
+  const soloPoints = [];
+  for (let i = 0; i < 200; i++) {
+    const t = i / 200;
+    soloPoints.push({
+      x: t * w,
+      y: h * (0.2 + Math.sin(t * 12) * 0.12 + Math.sin(t * 7.3) * 0.08 + Math.sin(t * 23) * 0.04),
+      speed: 0.3 + Math.abs(Math.sin(t * 15)) * 0.7,
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    const t = frame * 0.006;
+    const playProgress = (t * 0.3) % 1;
+
+    // Backing chord changes
+    const chords = ['Cm7', 'Fm7', 'Bb7', 'Ebmaj7', 'Am7b5', 'D7', 'Gm7', 'Gm7'];
+    const chordIdx = Math.floor(playProgress * chords.length);
+    ctx.font = '500 8px DM Sans';
+    ctx.fillStyle = 'rgba(196,150,74,0.12)';
+    ctx.textAlign = 'left';
+    ctx.fillText(chords[chordIdx], 20, 24);
+
+    // Scale degree guides (very faint horizontal lines)
+    for (let degree = 0; degree < 7; degree++) {
+      const y = h * (0.1 + degree * 0.11);
+      ctx.beginPath();
+      ctx.moveTo(20, y); ctx.lineTo(w - 20, y);
+      ctx.strokeStyle = 'rgba(214,197,171,0.02)';
+      ctx.lineWidth = 0.5;
+      ctx.stroke();
+    }
+
+    // Draw the solo up to the current point
+    const currentIdx = Math.floor(playProgress * soloPoints.length);
+
+    // Trail
+    ctx.beginPath();
+    for (let i = 0; i <= currentIdx && i < soloPoints.length; i++) {
+      const p = soloPoints[i];
+      const age = (currentIdx - i) / soloPoints.length;
+      if (i === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    }
+    ctx.strokeStyle = 'rgba(242,92,84,0.12)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Recent segment brighter
+    if (currentIdx > 5) {
+      ctx.beginPath();
+      for (let i = Math.max(0, currentIdx - 15); i <= currentIdx && i < soloPoints.length; i++) {
+        const p = soloPoints[i];
+        if (i === Math.max(0, currentIdx - 15)) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      }
+      ctx.strokeStyle = 'rgba(242,92,84,0.3)';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
+
+    // Density markers (where notes cluster = busy passage)
+    for (let i = 0; i < currentIdx && i < soloPoints.length - 1; i++) {
+      const p = soloPoints[i];
+      const next = soloPoints[i+1];
+      const speed = Math.abs(p.y - next.y);
+      if (speed > 8) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 1, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(91,140,161,0.06)';
+        ctx.fill();
+      }
+    }
+
+    // "Breath" markers (stillness/rest)
+    for (let i = 5; i < currentIdx && i < soloPoints.length - 5; i++) {
+      let isRest = true;
+      for (let j = -3; j <= 3; j++) {
+        if (Math.abs(soloPoints[i].y - soloPoints[i+j]?.y) > 3) isRest = false;
+      }
+      if (isRest && i % 20 === 0) {
+        ctx.font = 'italic 400 6px DM Sans';
+        ctx.fillStyle = 'rgba(214,197,171,0.06)';
+        ctx.textAlign = 'center';
+        ctx.fillText('breath', soloPoints[i].x, soloPoints[i].y + 15);
+      }
+    }
+
+    frame++;
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+</script>
+</body>
+</html>

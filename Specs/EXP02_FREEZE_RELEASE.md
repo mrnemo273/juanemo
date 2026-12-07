@@ -1,6 +1,6 @@
 # EXP-02 Section F: Freeze & Release — Silence as Music
 
-**Status:** 🔵 IN PROGRESS
+**Status:** ✅ DONE
 **Section letter:** F (sixth section in Code Chords)
 **Slug:** `code-chords` (same experiment, new section)
 **Depends on:** Section A (✅), Section B (✅), Section C (✅), Section D (✅), Section E (✅)
@@ -56,7 +56,7 @@ return <CollisionChanges />;
 | R.17 | **Beat-synced breathing (Section E).** Rest distances oscillate with tempo. | NOT used. Free-float has no rest distances. |
 | R.18 | **Collision energy bursts (Section E).** Nearby orbs pushed outward on collision. | YES — carry this forward. On release burst, the cascade of collisions should push neighbors, creating chain reactions. Use `COLLISION_PUSH` from Magnets (1.5). |
 | R.19 | **Mobile drag + pin coexistence (Section E).** Touch start → grab, touch end without drag → pin toggle. | NOT used. Mobile tap = freeze/release toggle. No dragging. |
-| R.20 | **`soundEnabled` is now in ExperimentControlsContext.** The builder for the EXP-01 upgrade added `soundEnabled: boolean` to the shared controls. | Freeze & Release should respect `soundEnabled` — if sound is globally off, freeze/release still works visually but no audio fires on collision burst. |
+| R.20 | **`soundEnabled` is now in ExperimentControlsContext.** The builder for the EXP-01 upgrade added `soundEnabled: boolean` to the shared controls. | Freeze & Release respects `soundEnabled` — mute button silences metronome + all collision audio. Unmuting while frozen keeps metronome silent until release. |
 
 ---
 
@@ -111,14 +111,16 @@ for (const p of particles) {
 
 ### Freeze/release interaction
 
+> **UPDATED:** Originally spec'd as click-to-toggle. Changed to **press-and-hold** after mobile testing revealed tap-toggle caused stuck states on iOS.
+
 | Platform | Action | Effect |
 |----------|--------|--------|
-| Desktop | Click anywhere on canvas | Toggle freeze/release |
-| Desktop | Press Space bar | Toggle freeze/release |
-| Mobile | Tap anywhere on canvas | Toggle freeze/release |
+| Desktop | Press & hold anywhere on canvas | Freeze while held — release to burst |
+| Desktop | Hold Space bar | Freeze while held — release on keyup |
+| Mobile | Press & hold anywhere on canvas | Freeze while held — release on lift |
 | Mobile | Tilt while frozen | Aim burst direction (stored, applied on release) |
 
-That's it. No dragging, no pinning, no multi-touch. The interaction is deliberately one-dimensional — the only question is "when do I release?"
+That's it. No dragging, no pinning, no multi-touch. The interaction is deliberately one-dimensional — the only question is "how long do I hold?"
 
 ---
 
@@ -204,14 +206,14 @@ The metronome needs to TRACK time during freeze even though it's silent, so that
   description:
     'Silence is music too. Freeze all motion — orbs hang in space, no sound. Release and they burst outward. The longer the silence, the bigger the burst.',
   instructions: [
-    { icon: 'click', text: '<strong>Click anywhere</strong> or press <strong>Space</strong> to toggle freeze' },
+    { icon: 'click', text: '<strong>Press & hold</strong> anywhere or <strong>Space</strong> to freeze — release to burst' },
     { icon: 'eye', text: '<strong>Longer freeze</strong> = more dramatic release burst' },
     { icon: 'refresh', text: '<strong>Change chords</strong> while frozen — the harmony shifts under the silence' },
   ],
   instructionsMobile: [
-    { icon: 'click', text: '<strong>Tap anywhere</strong> to freeze and release' },
+    { icon: 'click', text: '<strong>Press & hold</strong> to freeze — lift to release burst' },
     { icon: 'move', text: '<strong>Tilt while frozen</strong> to aim the burst direction' },
-    { icon: 'clock', text: 'Hold the silence — watch the timer build' },
+    { icon: 'clock', text: 'Hold longer for a bigger burst — auto-releases when full' },
   ],
   controls: ['tempo', 'timeSignature', 'decay', 'reverb'],
 }
@@ -239,9 +241,9 @@ The metronome needs to TRACK time during freeze even though it's silent, so that
 |---|-----------|
 | FR.1 | Tile F appears in pagination bar (A, B, C, D, E, F) |
 | FR.2 | Seven orbs move under free-float physics in unfrozen state (same as Section A) |
-| FR.3 | Click anywhere on canvas toggles freeze/release |
-| FR.4 | Space bar toggles freeze/release on desktop |
-| FR.5 | Tap anywhere toggles freeze/release on mobile |
+| FR.3 | Press & hold anywhere on canvas freezes; release to burst |
+| FR.4 | Hold Space bar freezes on desktop; keyup releases |
+| FR.5 | Press & hold anywhere freezes on mobile; lift releases |
 | FR.6 | Frozen: all orb positions stop updating, no collisions detected, no audio |
 | FR.7 | Frozen: orbs show crystalline effect (brighter stroke, inner shimmer at 3Hz) |
 | FR.8 | Frozen: background dims slightly (black overlay 3%) |
@@ -259,7 +261,7 @@ The metronome needs to TRACK time during freeze even though it's silent, so that
 | FR.20 | Mobile: haptic burst on release — escalating vibration pattern |
 | FR.21 | Collision energy push from Magnets — nearby orbs pushed on collision during burst |
 | FR.22 | Edge bounce (not wrapping) — orbs stay visible |
-| FR.23 | Respects `soundEnabled` from ExperimentControlsContext |
+| FR.23 | Respects `soundEnabled` — mute button silences metronome + all collision audio |
 | FR.24 | Custom chord dropdown, Georgia italic label, spawn animation all present |
 | FR.25 | Pause when settings open (freeze timer also pauses) |
 | FR.26 | Section transition works to/from F |
@@ -288,6 +290,8 @@ The metronome needs to TRACK time during freeze even though it's silent, so that
 | 8 | No shockwave-triggered audio | Shockwave ring plays each orb's note as it passes (strum from center outward) | The ring becomes a musical event — closest orbs play first, creating an outward strum. |
 | 9 | No shockwave physics | Orbs get velocity boost pushed outward from center when shockwave hits them | Makes the shockwave feel physical — orbs react to the wave, not just the initial burst. |
 | 10 | Standard damping post-release | Ease-out damping — burst starts fast, aggressive damping ramps up over 600ms | Feels like a real explosion: violent start, smooth deceleration. |
+| 11 | Click-to-toggle freeze/release | Press-and-hold: press=freeze, lift=release | Click-toggle caused stuck states on mobile (iOS tap would freeze but not unfreeze). Press-and-hold is more intuitive — physical metaphor of "holding your breath." |
+| 12 | `soundEnabled` only gates collision audio | Mute button now also mutes/unmutes metronome | Metronome was playing through the mute button — users expected mute to silence everything. |
 
 ### Discovery: Note Duration Variety
 
@@ -310,3 +314,4 @@ The metronome needs to TRACK time during freeze even though it's silent, so that
 |------|-------|
 | 2026-03-21 | Initial spec created. 20 builder realities (A–E), 30 acceptance criteria. Free-float base physics + freeze toggle + burst mechanics. |
 | 2026-03-21 | Built and shipped. 10 deviations from spec — all improvements. Key discovery: note duration variety (quarter/half/whole) makes audio dramatically more musical. Should backport to all sections. |
+| 2026-03-21 | Post-ship fixes: press-and-hold interaction (fixes mobile stuck state), mute button now controls metronome, updated instruction text. 12 total deviations. |

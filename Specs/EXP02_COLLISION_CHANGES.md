@@ -4,7 +4,7 @@
 
 Build the second experiment for Juanemo — a full-screen interactive piece where glowing orbs (each representing a chord tone) float in space with soft physics. When orbs collide, both notes sound simultaneously via Web Audio (Tone.js). Chord changes cycle on a classic ii-V-I-IV jazz progression, retuning the orbs every 4 bars. On mobile, gyro tilt shifts gravity to steer collisions. On desktop, the cursor acts as a gravitational well. This experiment establishes the Tone.js audio engine pattern that all future jazz experiments will build on.
 
-## Status: `IN PROGRESS` 🔵
+## Status: `COMPLETE` ✅ (deployed 2026-03-19)
 
 ## Depends On: Phase H (complete ✅)
 
